@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casino Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg0:#060A0D;--bg1:#0A0F14;--bg2:#0F1720;--bg3:#131D28;--bg4:#182230;
+  --border:rgba(255,255,255,0.07);--border-gold:rgba(216,185,81,0.25);
+  --tp:#F0EDE4;--ts:#8A9AAD;--tm:#4A5A6A;
+  --gold:#D8B951;--gold-l:#E8CC72;--gold-d:#AF9E67;
+  --gn:#578D41;--gn-d:#00392B;--gn-l:#6AAF4E;
+  --red:#C0392B;--red-d:#8B2020;
+  --gp:linear-gradient(135deg,#1B7407 0%,#578D41 50%,#00392B 100%);
+  --gs:linear-gradient(135deg,#D8B951 0%,#AF9E67 100%);
+  --font:'Outfit',sans-serif;
+}
+html,body{width:100%;height:100%;background:#111827;display:flex;justify-content:center;align-items:center;font-family:var(--font);overflow:hidden;}
+
+/* DEVICE */
+.device{width:393px;height:852px;background:var(--bg0);border-radius:40px;overflow:hidden;position:relative;box-shadow:0 40px 120px rgba(0,0,0,0.8),0 0 0 1px rgba(255,255,255,0.08);flex-shrink:0;}
+
+/* STATUS BAR — 393×59 */
+.sb{
+  position:absolute;top:0;left:0;right:0;height:59px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;z-index:200;background:transparent;
+}
+.sb-time{font-size:15px;font-weight:600;color:var(--tp);letter-spacing:-0.3px;}
+.sb-right{display:flex;align-items:center;gap:7px;}
+/* dynamic island pill */
+.sb-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:36px;background:#000;border-radius:20px;}
+
+/* signal icon */
+.ic-signal{display:flex;align-items:flex-end;gap:2px;height:12px;}
+.ic-signal span{display:block;width:3px;border-radius:1px;background:var(--tp);}
+.ic-signal span:nth-child(1){height:4px;}
+.ic-signal span:nth-child(2){height:7px;}
+.ic-signal span:nth-child(3){height:10px;}
+.ic-signal span:nth-child(4){height:12px;}
+/* wifi icon */
+.ic-wifi{width:16px;height:12px;position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.ic-wifi svg{width:16px;height:12px;fill:var(--tp);}
+/* battery */
+.ic-bat{width:25px;height:12px;border:1px solid var(--tp);border-radius:3px;position:relative;display:flex;align-items:center;padding:1px;}
+.ic-bat::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:3px;height:6px;background:var(--tp);border-radius:0 2px 2px 0;}
+.ic-bat-fill{height:8px;width:18px;background:var(--tp);border-radius:2px;}
+
+/* SCREENS */
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg0);display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* SCROLL */
+.sa{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.sa::-webkit-scrollbar{display:none;}
+
+/* TAB BAR */
+.tb{height:80px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:10px;flex-shrink:0;z-index:50;}
+.ti{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;}
+.ti-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.ti-icon svg{width:24px;height:24px;}
+.ti-label{font-size:10px;font-weight:500;color:var(--tm);}
+.ti.active .ti-label{color:var(--gold);}
+
+/* BUTTONS */
+.btn-p{background:var(--gp);border:none;border-radius:50px;color:#fff;font-family:var(--font);font-size:16px;font-weight:600;height:52px;width:100%;cursor:pointer;transition:opacity 0.2s;}
+.btn-p:active{opacity:0.85;}
+.btn-s{background:var(--gs);border:none;border-radius:50px;color:#000;font-family:var(--font);font-size:16px;font-weight:700;height:52px;width:100%;cursor:pointer;}
+.btn-s:active{opacity:0.85;}
+.btn-sm{height:36px;font-size:13px;font-weight:600;border-radius:50px;padding:0 16px;border:none;cursor:pointer;font-family:var(--font);}
+.btn-sm-p{background:var(--gp);color:#fff;}
+.btn-sm-s{background:var(--gs);color:#000;}
+.btn-outline{background:transparent;border:1px solid var(--border-gold);border-radius:50px;color:var(--gold);font-family:var(--font);font-size:14px;font-weight:600;height:44px;width:100%;cursor:pointer;}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;}
+
+/* CHIP */
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
+.chip-row::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;height:32px;padding:0 14px;border-radius:50px;font-size:13px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--ts);cursor:pointer;font-family:var(--font);white-space:nowrap;}
+.chip.active{background:var(--gs);border-color:transparent;color:#000;font-weight:700;}
+
+/* SECTION HEADER */
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.st{font-size:17px;font-weight:700;color:var(--tp);}
+.sl{font-size:13px;font-weight:500;color:var(--gold);cursor:pointer;}
+
+/* BACK ROW */
+.back-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--gold);cursor:pointer;margin-bottom:14px;}
+.back-row svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:2;}
+
+/* GOLD TEXT */
+.gt{background:linear-gradient(135deg,var(--gold-l),var(--gold-d));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* BG DECORATION */
+.bg-deco{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden;}
+.bg-deco::before{content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;background:radial-gradient(circle,rgba(27,116,7,0.12) 0%,transparent 70%);border-radius:50%;}
+.bg-deco::after{content:'';position:absolute;bottom:120px;left:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(216,185,81,0.06) 0%,transparent 70%);border-radius:50%;}
+
+/* DIVIDER */
+.div{height:1px;background:var(--border);margin:4px 0;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:700;}
+.badge-gn{background:rgba(87,141,65,0.2);color:#7DC85A;}
+.badge-gld{background:rgba(216,185,81,0.15);color:var(--gold);}
+.badge-rd{background:rgba(192,57,43,0.2);color:#E05845;}
+
+/* ANIMATE */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.anim{animation:fadeUp 0.25s ease forwards;}
+
+/* ══════════════════════════════════
+   ONBOARDING
+══════════════════════════════════ */
+.ob-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 32px 0;position:relative;}
+.ob-logo{width:80px;height:80px;background:var(--gp);border-radius:22px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 8px 32px rgba(27,116,7,0.4);}
+.ob-logo svg{width:44px;height:44px;fill:#fff;}
+.ob-dots{display:flex;gap:6px;margin-bottom:8px;}
+.ob-dot{width:6px;height:6px;border-radius:3px;background:var(--tm);transition:all 0.3s;}
+.ob-dot.active{width:20px;background:var(--gold);}
+.ob-panel{background:var(--bg2);border-radius:28px 28px 0 0;border:1px solid var(--border);border-bottom:none;padding:28px 20px 44px;flex-shrink:0;}
+.ob-title{font-size:22px;font-weight:700;color:var(--tp);margin-bottom:8px;line-height:1.2;}
+.ob-sub{font-size:14px;color:var(--ts);line-height:1.5;margin-bottom:24px;}
+.ob-prog{font-size:12px;color:var(--tm);text-align:center;margin-top:14px;}
+.inp{width:100%;height:52px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:0 16px;font-family:var(--font);font-size:16px;color:var(--tp);outline:none;margin-bottom:20px;}
+.inp:focus{border-color:var(--gold);}
+.inp::placeholder{color:var(--tm);}
+.ob-choices{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.ob-choice{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg4);border:2px solid transparent;border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.ob-choice.sel{border-color:var(--gold);background:rgba(216,185,81,0.07);}
+.ob-c-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ob-c-name{font-size:14px;font-weight:600;color:var(--tp);}
+.ob-c-desc{font-size:12px;color:var(--ts);margin-top:1px;}
+.ob-check{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.ob-choice.sel .ob-check{border-color:var(--gold);background:var(--gold);}
+.ob-check::after{content:'✓';font-size:12px;font-weight:700;color:#000;opacity:0;}
+.ob-choice.sel .ob-check::after{opacity:1;}
+.ob-games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.ob-game{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg4);border:2px solid transparent;border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.ob-game.sel{border-color:var(--gn);background:rgba(87,141,65,0.1);}
+.ob-game .gi{font-size:22px;}
+.ob-game .gn{font-size:14px;font-weight:500;color:var(--tp);}
+
+/* ══════════════════════════════════
+   HOME
+══════════════════════════════════ */
+.home-hdr{padding:68px 20px 16px;flex-shrink:0;position:relative;}
+.home-greeting{font-size:13px;font-weight:500;color:var(--ts);margin-bottom:2px;}
+.home-name{font-size:26px;font-weight:700;color:var(--tp);}
+.home-lvl{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.lv-badge{display:flex;align-items:center;gap:6px;background:rgba(216,185,81,0.12);border:1px solid rgba(216,185,81,0.25);border-radius:50px;padding:4px 12px;}
+.lv-badge span{font-size:12px;font-weight:600;color:var(--gold);}
+.xp-bar{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.xp-fill{height:100%;width:35%;background:var(--gs);border-radius:2px;}
+.xp-txt{font-size:11px;color:var(--tm);}
+.home-scroll{padding:0 20px 100px;}
+.got-card{background:linear-gradient(135deg,rgba(27,116,7,0.15) 0%,rgba(10,15,20,1) 60%);border:1px solid rgba(87,141,65,0.3);border-radius:20px;padding:20px;margin-bottom:24px;position:relative;overflow:hidden;}
+.got-card::before{content:'🃏';position:absolute;right:14px;top:10px;font-size:52px;opacity:0.15;}
+.got-label{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--gn-l);text-transform:uppercase;margin-bottom:8px;}
+.got-title{font-size:17px;font-weight:700;color:var(--tp);margin-bottom:6px;}
+.got-text{font-size:13px;color:var(--ts);line-height:1.5;}
+.rec-row{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
+.rec-row::-webkit-scrollbar{display:none;}
+.rec-card{flex-shrink:0;width:170px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;}
+.rec-img{height:84px;display:flex;align-items:center;justify-content:center;font-size:38px;}
+.rec-body{padding:10px 12px;}
+.rec-tag{font-size:10px;font-weight:700;letter-spacing:0.5px;color:var(--gold);text-transform:uppercase;margin-bottom:3px;}
+.rec-title{font-size:13px;font-weight:600;color:var(--tp);}
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.nav-item{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px 14px;cursor:pointer;}
+.nav-item:active{border-color:var(--gold);}
+.nav-icon{font-size:26px;margin-bottom:8px;}
+.nav-title{font-size:14px;font-weight:600;color:var(--tp);margin-bottom:2px;}
+.nav-sub{font-size:12px;color:var(--ts);}
+
+/* ══════════════════════════════════
+   GAMES LIST
+══════════════════════════════════ */
+.hdr-bar{padding:68px 20px 16px;flex-shrink:0;}
+.hdr-title{font-size:22px;font-weight:700;color:var(--tp);margin-bottom:16px;}
+.g-list{padding:0 20px 100px;}
+.g-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s;}
+.g-item:active{border-color:var(--gold);}
+.g-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.g-info .title{font-size:15px;font-weight:600;color:var(--tp);}
+.g-info .sub{font-size:12px;color:var(--ts);margin-top:2px;}
+.g-arr{margin-left:auto;font-size:20px;color:var(--tm);}
+
+/* ══════════════════════════════════
+   RULE DETAIL
+══════════════════════════════════ */
+.rule-hdr{padding:68px 20px 16px;flex-shrink:0;}
+.rule-gi{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:12px;}
+.rule-title{font-size:24px;font-weight:700;color:var(--tp);margin-bottom:4px;}
+.rule-sub{font-size:13px;color:var(--ts);}
+.rule-scroll{padding:0 20px 100px;}
+.rs{margin-bottom:22px;}
+.rs-title{font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.rs-body{font-size:14px;color:var(--ts);line-height:1.6;}
+.step{display:flex;gap:12px;margin-bottom:10px;}
+.step-n{width:24px;height:24px;border-radius:50%;background:var(--gp);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-t{font-size:14px;color:var(--ts);line-height:1.5;}
+.at{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;background:rgba(216,185,81,0.12);color:var(--gold);margin:0 4px 4px 0;}
+.pt{width:100%;border-collapse:collapse;}
+.pt th{font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--tm);text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);}
+.pt td{padding:10px 12px;font-size:13px;color:var(--ts);border-bottom:1px solid var(--border);}
+.pt tr:last-child td{border-bottom:none;}
+.tip-block{background:linear-gradient(135deg,rgba(27,116,7,0.1) 0%,rgba(10,15,20,1) 80%);border:1px solid rgba(87,141,65,0.35);border-radius:12px;padding:16px;}
+.tip-block-lbl{font-size:11px;font-weight:700;color:var(--gn-l);letter-spacing:0.5px;margin-bottom:6px;}
+.tip-block-txt{font-size:13px;color:var(--ts);line-height:1.5;}
+
+/* ══════════════════════════════════
+   TIPS
+══════════════════════════════════ */
+.tips-scroll{padding:0 20px 100px;}
+.tp-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+.tp-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.tp-game{display:flex;align-items:center;gap:7px;}
+.tp-game span{font-size:13px;font-weight:600;color:var(--ts);}
+.tp-diff{display:flex;gap:3px;align-items:center;}
+.tp-dot{width:8px;height:8px;border-radius:50%;background:var(--border);}
+.tp-dot.on{background:var(--gold);}
+.tp-title{font-size:15px;font-weight:700;color:var(--tp);margin-bottom:6px;}
+.tp-body{font-size:13px;color:var(--ts);line-height:1.5;}
+.tp-footer{display:flex;justify-content:flex-end;margin-top:12px;}
+.save-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold);background:transparent;border:none;cursor:pointer;font-family:var(--font);}
+.save-btn svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:2;}
+.save-btn.saved svg{fill:var(--gold);}
+
+/* ══════════════════════════════════
+   GLOSSARY
+══════════════════════════════════ */
+.gl-search{display:flex;align-items:center;gap:10px;height:44px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:0 14px;}
+.gl-search svg{width:16px;height:16px;stroke:var(--tm);fill:none;flex-shrink:0;}
+.gl-search input{flex:1;background:none;border:none;outline:none;font-size:14px;color:var(--tp);font-family:var(--font);}
+.gl-search input::placeholder{color:var(--tm);}
+.alpha{display:flex;gap:0;overflow-x:auto;padding:10px 20px 0;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
+.alpha::-webkit-scrollbar{display:none;}
+.alpha-btn{flex-shrink:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--tm);border-radius:6px;cursor:pointer;border:none;background:transparent;font-family:var(--font);}
+.alpha-btn.active{background:var(--gs);color:#000;font-weight:700;}
+.gl-scroll{padding:0 20px 100px;}
+.gl-group{margin-bottom:18px;}
+.gl-letter{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:8px;padding-left:4px;}
+.gl-term{padding:12px 14px;background:var(--bg2);border-radius:12px;margin-bottom:6px;}
+.gl-name{font-size:14px;font-weight:700;color:var(--tp);margin-bottom:3px;}
+.gl-def{font-size:13px;color:var(--ts);line-height:1.4;}
+.gl-tags{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;}
+.gl-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(26,107,90,0.2);color:#4ECFB3;}
+
+/* ══════════════════════════════════
+   ETIQUETTE
+══════════════════════════════════ */
+.eq-scroll{padding:0 20px 100px;}
+.eq-section{margin-bottom:20px;}
+.eq-sh{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.eq-icon{font-size:22px;}
+.eq-title{font-size:15px;font-weight:700;color:var(--tp);}
+.eq-rule{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--bg2);border-radius:12px;margin-bottom:6px;}
+.eq-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:7px;}
+.eq-txt{font-size:13px;color:var(--ts);line-height:1.5;}
+
+/* ══════════════════════════════════
+   ODDS CALC
+══════════════════════════════════ */
+.oc-scroll{padding:0 20px 100px;}
+.oc-res-row{display:flex;gap:10px;margin-top:12px;}
+.oc-box{flex:1;background:var(--bg4);border-radius:12px;padding:12px;text-align:center;}
+.oc-label{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.oc-val{font-size:17px;font-weight:700;color:var(--tp);}
+.oc-val.gn{color:#7DC85A;}
+.oc-val.rd{color:#E05845;}
+.oc-val.gld{color:var(--gold);}
+.oc-inp{width:100%;height:48px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:0 14px;font-family:var(--font);font-size:15px;font-weight:600;color:var(--tp);outline:none;margin-bottom:14px;}
+.oc-inp:focus{border-color:var(--gold);}
+.oc-cmp-row{display:flex;align-items:center;padding:10px 12px;border-radius:8px;margin-bottom:4px;}
+.oc-cmp-row:nth-child(odd){background:var(--bg4);}
+.oc-cmp-lbl{font-size:13px;color:var(--ts);flex:1;}
+.oc-cmp-val{font-size:13px;font-weight:700;}
+.oc-cmp-val.best{color:#7DC85A;}
+.oc-cmp-val.worst{color:#E05845;}
+.oc-cmp-val.mid{color:var(--gold);}
+
+/* ══════════════════════════════════
+   QUIZ
+══════════════════════════════════ */
+.quiz-prog-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin:0 20px 8px;}
+.quiz-prog-fill{height:100%;background:var(--gs);border-radius:2px;transition:width 0.4s;}
+.quiz-prog-txt{font-size:12px;color:var(--tm);text-align:right;padding:0 20px 16px;}
+.quiz-q-txt{font-size:19px;font-weight:700;color:var(--tp);line-height:1.3;padding:0 20px 16px;}
+.quiz-choices{padding:0 20px 20px;display:flex;flex-direction:column;gap:10px;}
+.q-choice{display:flex;align-items:center;gap:12px;padding:15px 14px;background:var(--bg2);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.q-choice.sel{border-color:var(--gold);background:rgba(216,185,81,0.07);}
+.q-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.q-choice.sel .q-radio{border-color:var(--gold);background:var(--gold);}
+.q-radio-dot{width:8px;height:8px;border-radius:50%;background:#000;opacity:0;}
+.q-choice.sel .q-radio-dot{opacity:1;}
+.q-txt{font-size:14px;font-weight:500;color:var(--tp);}
+
+/* RESULTS */
+.res-card{background:var(--bg2);border:1px solid var(--border-gold);border-radius:16px;padding:18px;margin-bottom:14px;}
+.res-rank{font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;}
+.res-game{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.res-icon{font-size:30px;}
+.res-name{font-size:19px;font-weight:700;color:var(--tp);}
+.res-why{font-size:13px;color:var(--ts);line-height:1.5;margin-bottom:14px;}
+.res-btns{display:flex;gap:10px;}
+.res-btns button{flex:1;}
+
+/* ══════════════════════════════════
+   BANKROLL
+══════════════════════════════════ */
+.bk-tabs{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px;}
+.bk-tab{flex:1;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;font-weight:600;color:var(--ts);cursor:pointer;transition:all 0.2s;}
+.bk-tab.active{background:var(--bg4);color:var(--tp);}
+.bk-display{text-align:center;padding:24px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:14px;}
+.bk-label{font-size:13px;color:var(--ts);margin-bottom:4px;}
+.bk-amount{font-size:40px;font-weight:700;color:var(--tp);}
+.bk-change{font-size:14px;margin-top:4px;}
+.bk-change.pos{color:#7DC85A;}
+.bk-change.neg{color:#E05845;}
+.bk-bar{height:8px;background:var(--bg4);border-radius:4px;margin-bottom:8px;overflow:hidden;}
+.bk-bar-fill{height:100%;border-radius:4px;background:var(--gp);transition:width 0.3s;}
+.bk-bar-fill.warn{background:linear-gradient(90deg,var(--gold),#E05845);}
+.adj-row{display:flex;gap:12px;margin-bottom:14px;align-items:center;}
+.adj-btn{width:52px;height:52px;border-radius:50%;border:none;font-size:22px;font-weight:700;cursor:pointer;font-family:var(--font);}
+.adj-btn:active{transform:scale(0.93);}
+.adj-m{background:rgba(192,57,43,0.2);color:#E05845;}
+.adj-p{background:rgba(87,141,65,0.2);color:#7DC85A;}
+.adj-inp{flex:1;height:48px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;text-align:center;font-size:18px;font-weight:700;color:var(--tp);font-family:var(--font);outline:none;}
+.hist-item{display:flex;align-items:center;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.hist-icon{font-size:22px;margin-right:12px;}
+.hist-info{flex:1;}
+.hist-game{font-size:14px;font-weight:600;color:var(--tp);}
+.hist-date{font-size:12px;color:var(--tm);}
+.hist-res{font-size:15px;font-weight:700;}
+.hist-res.win{color:#7DC85A;}
+.hist-res.loss{color:#E05845;}
+.mini-graph{height:56px;display:flex;align-items:flex-end;gap:4px;padding:0 4px;}
+.mini-bar{flex:1;border-radius:3px 3px 0 0;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.stat-lbl{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.stat-val{font-size:22px;font-weight:700;color:var(--tp);}
+.stat-sub{font-size:12px;color:var(--ts);margin-top:2px;}
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ach{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.ach-icon{width:54px;height:54px;border-radius:14px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.ach-icon.un{background:linear-gradient(135deg,rgba(216,185,81,0.15),rgba(10,15,20,1));border-color:var(--border-gold);}
+.ach-icon.lk{filter:grayscale(1);opacity:0.4;}
+.ach-name{font-size:10px;font-weight:500;color:var(--ts);text-align:center;line-height:1.2;}
+/* game log form */
+.log-form{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+.log-form label{font-size:12px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px;}
+.log-sel{width:100%;height:48px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:0 14px;font-family:var(--font);font-size:15px;color:var(--tp);outline:none;margin-bottom:16px;-webkit-appearance:none;appearance:none;}
+.log-row{display:flex;gap:12px;margin-bottom:16px;}
+.log-inp{flex:1;height:48px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:0 14px;font-family:var(--font);font-size:15px;color:var(--tp);outline:none;}
+
+.log-sel:focus{border-color:var(--gold);}
+.log-inp:focus{border-color:var(--gold);}
+.note-inp:focus{border-color:var(--gold);}
+.note-inp{width:100%;min-height:88px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-family:var(--font);font-size:14px;color:var(--tp);outline:none;resize:none;margin-bottom:16px;line-height:1.5;}
+
+/* GAME MODAL */
+.modal-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:300;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-panel{background:var(--bg1);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-height:70%;overflow-y:auto;}
+.modal-panel::-webkit-scrollbar{display:none;}
+.modal-title{font-size:18px;font-weight:700;color:var(--tp);margin-bottom:16px;}
+
+/* ══════════════════════════════════
+   SVG ICONS FOR TAB BAR — fill-based bold icons
+══════════════════════════════════ */
+/* active state color is baked into SVG fill, managed by tabSwitch JS */
+</style>
+</head>
+<body>
+<div class="device">
+
+<!-- STATUS BAR 393×59 -->
+<div class="sb">
+  <span class="sb-time">9:41</span>
+  <div class="sb-pill"></div>
+  <div class="sb-right">
+    <div class="ic-signal"><span></span><span></span><span></span><span></span></div>
+    <div class="ic-wifi"><svg viewBox="0 0 17 13"><path d="M8.5 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4C10.8 6.5 12.8 7.5 14 9.1L12.6 10.5a5 5 0 0 0-8.2 0L3 9.1C4.2 7.5 6.2 6.5 8.5 6.5zm0-4C12 2.5 15.1 4 17 6.5L15.6 7.9C14 5.9 11.4 4.5 8.5 4.5S3 5.9 1.4 7.9L0 6.5C1.9 4 5 2.5 8.5 2.5z"/></svg></div>
+    <div class="ic-bat"><div class="ic-bat-fill"></div></div>
+  </div>
+</div>
+
+<!-- ══════════ OB1: NAME ══════════ -->
+<div id="s-ob1" class="screen active">
+  <div class="bg-deco"></div>
+  <div class="ob-hero">
+    <div class="ob-logo"><svg viewBox="0 0 44 44"><path d="M22 4L4 14v16l18 10 18-10V14L22 4z"/><path d="M22 4v36M4 14l18 10 18-10" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/></svg></div>
+    <div class="ob-dots"><div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+  </div>
+  <div class="ob-panel">
+    <div class="ob-title">Your casino companion<br>starts here.</div>
+    <div class="ob-sub">Takes 2 minutes. Personalizes every tip, rule, and strategy to you.</div>
+    <input class="inp" id="ob-name" type="text" placeholder="Enter your name or nickname" value="Alex">
+    <button class="btn-p" onclick="ob1Next()">Continue →</button>
+    <div class="ob-prog">Step 1 of 5</div>
+  </div>
+</div>
+
+<!-- ══════════ OB2: EXPERIENCE ══════════ -->
+<div id="s-ob2" class="screen">
+  <div class="bg-deco"></div>
+  <div class="ob-hero">
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+  </div>
+  <div class="ob-panel">
+    <div class="ob-title">How well do you know casino games?</div>
+    <div class="ob-sub">We'll set the right difficulty for you.</div>
+    <div class="ob-choices">
+      <div class="ob-choice" onclick="obChoice(this,'level','beginner')"><div class="ob-c-icon" style="background:rgba(216,185,81,0.1)">🌱</div><div><div class="ob-c-name">Complete Beginner</div><div class="ob-c-desc">Never played casino games before</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice sel" onclick="obChoice(this,'level','casual')"><div class="ob-c-icon" style="background:rgba(87,141,65,0.1)">🎲</div><div><div class="ob-c-name">Casual Player</div><div class="ob-c-desc">Played a few times, know the basics</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice" onclick="obChoice(this,'level','regular')"><div class="ob-c-icon" style="background:rgba(26,107,90,0.1)">🃏</div><div><div class="ob-c-name">Regular Player</div><div class="ob-c-desc">Visit casinos regularly</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice" onclick="obChoice(this,'level','serious')"><div class="ob-c-icon" style="background:rgba(27,116,7,0.1)">🏆</div><div><div class="ob-c-name">Serious Enthusiast</div><div class="ob-c-desc">Deep knowledge, studying strategy</div></div><div class="ob-check"></div></div>
+    </div>
+    <button class="btn-p" onclick="ob2Next()">Continue →</button>
+    <div class="ob-prog">Step 2 of 5</div>
+  </div>
+</div>
+
+<!-- ══════════ OB3: GAMES ══════════ -->
+<div id="s-ob3" class="screen">
+  <div class="bg-deco"></div>
+  <div class="ob-hero">
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+  </div>
+  <div class="ob-panel">
+    <div class="ob-title">Which games interest you most?</div>
+    <div class="ob-sub">Select all that apply — shapes your recommendations.</div>
+    <div class="ob-games">
+      <div class="ob-game sel" onclick="this.classList.toggle('sel')" data-game="blackjack"><span class="gi">🃏</span><span class="gn">Blackjack</span></div>
+      <div class="ob-game sel" onclick="this.classList.toggle('sel')" data-game="poker"><span class="gi">🎰</span><span class="gn">Poker</span></div>
+      <div class="ob-game" onclick="this.classList.toggle('sel')" data-game="roulette"><span class="gi">🎡</span><span class="gn">Roulette</span></div>
+      <div class="ob-game" onclick="this.classList.toggle('sel')" data-game="slots"><span class="gi">🎰</span><span class="gn">Slots</span></div>
+      <div class="ob-game" onclick="this.classList.toggle('sel')" data-game="craps"><span class="gi">🎲</span><span class="gn">Craps</span></div>
+      <div class="ob-game" onclick="this.classList.toggle('sel')" data-game="baccarat"><span class="gi">👑</span><span class="gn">Baccarat</span></div>
+      <div class="ob-game" onclick="this.classList.toggle('sel')" data-game="bingo"><span class="gi">🔮</span><span class="gn">Bingo</span></div>
+    </div>
+    <button class="btn-p" onclick="ob3Next()">Continue →</button>
+    <div class="ob-prog">Step 3 of 5</div>
+  </div>
+</div>
+
+<!-- ══════════ OB4: GOAL ══════════ -->
+<div id="s-ob4" class="screen">
+  <div class="bg-deco"></div>
+  <div class="ob-hero">
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot active"></div><div class="ob-dot"></div></div>
+  </div>
+  <div class="ob-panel">
+    <div class="ob-title">What's your main goal?</div>
+    <div class="ob-sub">This shapes your learning path.</div>
+    <div class="ob-choices">
+      <div class="ob-choice" onclick="obChoice(this,'goal','fun')"><div class="ob-c-icon" style="background:rgba(216,185,81,0.1)">🎉</div><div><div class="ob-c-name">Just have fun</div><div class="ob-c-desc">Entertainment and exploration</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice sel" onclick="obChoice(this,'goal','trip')"><div class="ob-c-icon" style="background:rgba(87,141,65,0.1)">✈️</div><div><div class="ob-c-name">Learn before a trip</div><div class="ob-c-desc">Prep for my upcoming casino visit</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice" onclick="obChoice(this,'goal','strategy')"><div class="ob-c-icon" style="background:rgba(26,107,90,0.1)">📈</div><div><div class="ob-c-name">Improve my strategy</div><div class="ob-c-desc">I play — want to get better</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice" onclick="obChoice(this,'goal','math')"><div class="ob-c-icon" style="background:rgba(27,116,7,0.1)">🔢</div><div><div class="ob-c-name">Understand odds &amp; math</div><div class="ob-c-desc">The numbers behind the games</div></div><div class="ob-check"></div></div>
+    </div>
+    <button class="btn-p" onclick="goTo('s-ob5')">Continue →</button>
+    <div class="ob-prog">Step 4 of 5</div>
+  </div>
+</div>
+
+<!-- ══════════ OB5: BUDGET ══════════ -->
+<div id="s-ob5" class="screen">
+  <div class="bg-deco"></div>
+  <div class="ob-hero">
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot active"></div></div>
+  </div>
+  <div class="ob-panel">
+    <div class="ob-title">What's your typical session budget?</div>
+    <div class="ob-sub">Used to personalize bankroll tips and game recommendations.</div>
+    <div class="ob-choices">
+      <div class="ob-choice" onclick="obChoice(this,'budget','low')"><div class="ob-c-icon" style="background:rgba(87,141,65,0.1)">💵</div><div><div class="ob-c-name">Under $100</div><div class="ob-c-desc">Conservative, low-stakes fun</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice sel" onclick="obChoice(this,'budget','mid')"><div class="ob-c-icon" style="background:rgba(26,107,90,0.1)">💰</div><div><div class="ob-c-name">$100 – $500</div><div class="ob-c-desc">Moderate stakes, serious fun</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice" onclick="obChoice(this,'budget','high')"><div class="ob-c-icon" style="background:rgba(216,185,81,0.1)">💎</div><div><div class="ob-c-name">$500 – $2,000</div><div class="ob-c-desc">High-roller territory</div></div><div class="ob-check"></div></div>
+      <div class="ob-choice" onclick="obChoice(this,'budget','vip')"><div class="ob-c-icon" style="background:rgba(27,116,7,0.1)">👑</div><div><div class="ob-c-name">$2,000+</div><div class="ob-c-desc">VIP / whale level play</div></div><div class="ob-check"></div></div>
+    </div>
+    <button class="btn-p" onclick="ob5Finish()">Let's Play →</button>
+    <div class="ob-prog">Step 5 of 5</div>
+  </div>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="s-home" class="screen">
+  <div class="bg-deco"></div>
+  <div class="home-hdr">
+    <div class="home-greeting" id="h-greeting">Good evening,</div>
+    <div class="home-name" id="h-name">Alex 👋</div>
+    <div class="home-lvl">
+      <div class="lv-badge"><span id="h-level">⭐ Casual Player · Lv.4</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="h-xp"></div></div>
+      <div class="xp-txt" id="h-xp-txt">0 XP</div>
+    </div>
+  </div>
+  <div class="sa">
+    <div class="home-scroll">
+      <div class="got-card">
+        <div class="got-label">🃏 Game of the Day</div>
+        <div class="got-title">The Dealer's Hidden Card</div>
+        <div class="got-text">Statistically assume the dealer's face-down card is a 10. This single rule drives the entire basic strategy table in blackjack.</div>
+      </div>
+      <div class="sh">
+        <div class="st">Recommended for You</div>
+      </div>
+      <div class="rec-row" id="h-rec"></div>
+      <div class="sh" style="margin-top:24px"><div class="st">Explore</div></div>
+      <div class="nav-grid">
+        <div class="nav-item" onclick="goTo('s-games')"><div class="nav-icon">🃏</div><div class="nav-title">Game Rules</div><div class="nav-sub">6 games covered</div></div>
+        <div class="nav-item" onclick="goTo('s-tips')"><div class="nav-icon">💡</div><div class="nav-title">Tips & Strategy</div><div class="nav-sub">30+ expert tips</div></div>
+        <div class="nav-item" onclick="goTo('s-glossary')"><div class="nav-icon">📖</div><div class="nav-title">Glossary</div><div class="nav-sub">80+ casino terms</div></div>
+        <div class="nav-item" onclick="goTo('s-etiquette')"><div class="nav-icon">🎩</div><div class="nav-title">Etiquette</div><div class="nav-sub">Act like a pro</div></div>
+        <div class="nav-item" onclick="goTo('s-odds')"><div class="nav-icon">📊</div><div class="nav-title">Odds Calculator</div><div class="nav-sub">Real math, live</div></div>
+        <div class="nav-item" onclick="goTo('s-quiz')"><div class="nav-icon">🎯</div><div class="nav-title">Find My Game</div><div class="nav-sub">4-question quiz</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="ti active" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="2" y="8.5" width="20" height="1.5" fill="rgba(255,255,255,0.12)"/><circle cx="7" cy="13" r="1.5" fill="rgba(255,255,255,0.2)"/><path d="M11 13h4M13 11v4" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round"/><rect x="8" y="17" width="8" height="2" rx="1"/><rect x="11" y="19" width="2" height="3" rx="1"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ GAMES LIST ══════════ -->
+<div id="s-games" class="screen">
+  <div class="hdr-bar">
+    <div class="hdr-title">Game Rules</div>
+    <div class="chip-row">
+      <div class="chip active" onclick="filterGames(this,'all')">All Games</div>
+      <div class="chip" onclick="filterGames(this,'card')">Card Games</div>
+      <div class="chip" onclick="filterGames(this,'table')">Table Games</div>
+      <div class="chip" onclick="filterGames(this,'machine')">Machine</div>
+    </div>
+  </div>
+  <div class="sa">
+    <div class="g-list">
+      <div class="g-item" data-cat="card" onclick="goTo('s-rule-bj')"><div class="g-icon" style="background:linear-gradient(135deg,rgba(27,116,7,0.2),rgba(10,15,20,1));border:1px solid rgba(87,141,65,0.2)">🃏</div><div class="g-info"><div class="title">Blackjack</div><div class="sub">Beat the dealer · Don't bust</div></div><div class="g-arr">›</div></div>
+      <div class="g-item" data-cat="card" onclick="goTo('s-rule-poker')"><div class="g-icon" style="background:linear-gradient(135deg,rgba(216,185,81,0.15),rgba(10,15,20,1));border:1px solid rgba(216,185,81,0.15)">♠️</div><div class="g-info"><div class="title">Poker</div><div class="sub">Best hand wins · Skill & bluff</div></div><div class="g-arr">›</div></div>
+      <div class="g-item" data-cat="table" onclick="goTo('s-rule-roulette')"><div class="g-icon" style="background:linear-gradient(135deg,rgba(192,57,43,0.15),rgba(10,15,20,1));border:1px solid rgba(192,57,43,0.15)">🎡</div><div class="g-info"><div class="title">Roulette</div><div class="sub">Spin & bet · Red, black, number</div></div><div class="g-arr">›</div></div>
+      <div class="g-item" data-cat="table" onclick="goTo('s-rule-craps')"><div class="g-icon" style="background:linear-gradient(135deg,rgba(26,107,90,0.2),rgba(10,15,20,1));border:1px solid rgba(26,107,90,0.2)">🎲</div><div class="g-info"><div class="title">Craps</div><div class="sub">Dice game · Pass the line</div></div><div class="g-arr">›</div></div>
+      <div class="g-item" data-cat="card" onclick="goTo('s-rule-baccarat')"><div class="g-icon" style="background:linear-gradient(135deg,rgba(87,141,65,0.15),rgba(10,15,20,1));border:1px solid rgba(87,141,65,0.15)">👑</div><div class="g-info"><div class="title">Baccarat</div><div class="sub">Banker vs Player · Simple</div></div><div class="g-arr">›</div></div>
+      <div class="g-item" data-cat="machine" onclick="goTo('s-rule-slots')"><div class="g-icon" style="background:linear-gradient(135deg,rgba(216,185,81,0.1),rgba(10,15,20,1));border:1px solid rgba(216,185,81,0.1)">🎰</div><div class="g-info"><div class="title">Slots</div><div class="sub">Spin to win · RTP matters</div></div><div class="g-arr">›</div></div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti active" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M4 4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4zm4 17a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H9a1 1 0 0 1-1-1zm4-4v3h-1v-3H9v-1h6v1h-3z"/><rect x="4" y="4" width="16" height="14" rx="2" fill="#D8B951"/><rect x="2" y="9" width="20" height="1.5" fill="rgba(0,0,0,0.25)"/><circle cx="8" cy="13" r="1.5" fill="rgba(0,0,0,0.3)"/><path d="M11 13h4M13 11v4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ RULE: BLACKJACK ══════════ -->
+<div id="s-rule-bj" class="screen">
+  <div class="rule-hdr">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Game Rules</div>
+    <div class="rule-gi" style="background:linear-gradient(135deg,rgba(27,116,7,0.2),rgba(10,15,20,1));border:1px solid rgba(87,141,65,0.2)">🃏</div>
+    <div class="rule-title">Blackjack</div><div class="rule-sub">Beat the dealer. Don't bust.</div>
+  </div>
+  <div class="sa"><div class="rule-scroll">
+    <div class="rs"><div class="rs-title">Objective</div><div class="rs-body">Get a higher card total than the dealer without exceeding 21. If you go over, you bust and lose automatically.</div></div>
+    <div class="rs"><div class="rs-title">Setup</div><div class="rs-body">Typically played with 6–8 decks in a shoe. You play against the dealer only, not other players.</div></div>
+    <div class="rs"><div class="rs-title">Card Values</div><div><span class="at">2–10 = Face Value</span><span class="at">J, Q, K = 10</span><span class="at">Ace = 1 or 11</span></div></div>
+    <div class="rs"><div class="rs-title">How a Round Works</div>
+      <div class="step"><div class="step-n">1</div><div class="step-t">Place your bet before cards are dealt.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Dealer gives everyone two cards — yours face up, dealer shows one up and one down.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">You act first: Hit, Stand, Double Down, Split, or Surrender.</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t">Dealer reveals hidden card. Must hit until reaching 17 or higher.</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-t">Closest to 21 without busting wins.</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">Player Actions</div>
+      <div style="margin-bottom:8px"><span class="at">Hit</span><span class="rs-body"> Take another card.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Stand</span><span class="rs-body"> Keep your hand, end your turn.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Double Down</span><span class="rs-body"> Double bet, take exactly one more card.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Split</span><span class="rs-body"> Split matching cards into two hands.</span></div>
+      <div><span class="at">Surrender</span><span class="rs-body"> Forfeit half your bet and end the hand.</span></div>
+    </div>
+    <div class="rs"><div class="rs-title">Payout Table</div><div class="card"><table class="pt"><thead><tr><th>Result</th><th>Pays</th></tr></thead><tbody>
+      <tr><td>Regular win</td><td style="color:var(--gold);font-weight:700">1:1</td></tr>
+      <tr><td>Blackjack (natural)</td><td style="color:var(--gold);font-weight:700">3:2</td></tr>
+      <tr><td>Insurance</td><td style="color:var(--gold);font-weight:700">2:1</td></tr>
+      <tr><td>Push (tie)</td><td style="color:var(--tm)">Bet returned</td></tr>
+      <tr><td>Bust</td><td style="color:#E05845;font-weight:700">Lose bet</td></tr>
+    </tbody></table></div></div>
+    <div class="rs"><div class="rs-title">Variations</div><div class="rs-body">European Blackjack (no hole card), Vegas Strip, Atlantic City, Spanish 21. Rules differ on soft 17, re-splits, and late surrender.</div></div>
+    <div class="rs"><div class="tip-block"><div class="tip-block-lbl">💡 Beginner Tip</div><div class="tip-block-txt">Always assume the dealer's hidden card is a 10. This drives the entire basic strategy — when in doubt, play as if they have 10 in the hole.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════ RULE: POKER ══════════ -->
+<div id="s-rule-poker" class="screen">
+  <div class="rule-hdr">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Game Rules</div>
+    <div class="rule-gi" style="background:linear-gradient(135deg,rgba(216,185,81,0.15),rgba(10,15,20,1));border:1px solid rgba(216,185,81,0.15)">♠️</div>
+    <div class="rule-title">Texas Hold'em Poker</div><div class="rule-sub">Best 5-card hand wins the pot.</div>
+  </div>
+  <div class="sa"><div class="rule-scroll">
+    <div class="rs"><div class="rs-title">Objective</div><div class="rs-body">Win chips by making the best 5-card hand using 2 hole cards + 5 community cards, or force everyone else to fold.</div></div>
+    <div class="rs"><div class="rs-title">Hand Rankings (Best → Worst)</div><div class="card"><table class="pt"><tbody>
+      <tr><td>Royal Flush</td><td style="color:var(--gold);font-weight:700">A K Q J 10 suited</td></tr>
+      <tr><td>Straight Flush</td><td style="color:#7DC85A;font-weight:700">5 in a row, suited</td></tr>
+      <tr><td>Four of a Kind</td><td style="color:var(--gold)">4 matching</td></tr>
+      <tr><td>Full House</td><td style="color:var(--ts)">3-of-a-kind + pair</td></tr>
+      <tr><td>Flush</td><td style="color:var(--ts)">5 same suit</td></tr>
+      <tr><td>Straight</td><td style="color:var(--ts)">5 in sequence</td></tr>
+      <tr><td>Three of a Kind</td><td style="color:var(--ts)">3 matching</td></tr>
+      <tr><td>Two Pair</td><td style="color:var(--ts)">2 pairs</td></tr>
+      <tr><td>One Pair</td><td style="color:var(--ts)">2 matching</td></tr>
+      <tr><td>High Card</td><td style="color:#E05845">Lowest</td></tr>
+    </tbody></table></div></div>
+    <div class="rs"><div class="rs-title">Streets of Play</div>
+      <div class="step"><div class="step-n">1</div><div class="step-t"><strong style="color:var(--tp)">Pre-flop</strong> — Blinds posted, 2 hole cards dealt, first betting round.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t"><strong style="color:var(--tp)">Flop</strong> — 3 community cards revealed. Second betting round.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t"><strong style="color:var(--tp)">Turn</strong> — 4th card revealed. Third betting round.</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t"><strong style="color:var(--tp)">River</strong> — 5th card. Final betting round.</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-t"><strong style="color:var(--tp)">Showdown</strong> — Remaining players reveal. Best hand wins the pot.</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">Player Actions</div><span class="at">Check</span><span class="at">Bet</span><span class="at">Call</span><span class="at">Raise</span><span class="at">Fold</span><span class="at">All-In</span></div>
+    <div class="rs"><div class="tip-block"><div class="tip-block-lbl">💡 Beginner Tip</div><div class="tip-block-txt">Position is power. Acting last gives you the most information. Play tight from early positions, wider from the dealer button.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════ RULE: ROULETTE ══════════ -->
+<div id="s-rule-roulette" class="screen">
+  <div class="rule-hdr">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Game Rules</div>
+    <div class="rule-gi" style="background:linear-gradient(135deg,rgba(192,57,43,0.15),rgba(10,15,20,1));border:1px solid rgba(192,57,43,0.15)">🎡</div>
+    <div class="rule-title">Roulette</div><div class="rule-sub">Spin the wheel. Pick your number.</div>
+  </div>
+  <div class="sa"><div class="rule-scroll">
+    <div class="rs"><div class="rs-title">Objective</div><div class="rs-body">Predict where the ball lands on a spinning wheel of numbered pockets (0–36 European; adds 00 on American).</div></div>
+    <div class="rs"><div class="rs-title">Inside Bets (higher risk)</div><span class="at">Straight Up 35:1</span><span class="at">Split 17:1</span><span class="at">Street 11:1</span><span class="at">Corner 8:1</span></div>
+    <div class="rs"><div class="rs-title">Outside Bets (lower risk)</div><span class="at">Red/Black 1:1</span><span class="at">Odd/Even 1:1</span><span class="at">Dozens 2:1</span><span class="at">Column 2:1</span></div>
+    <div class="rs"><div class="rs-title">How a Round Works</div>
+      <div class="step"><div class="step-n">1</div><div class="step-t">Place bets on the table layout.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Dealer spins wheel, rolls ball in opposite direction.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">"No more bets" announced. Wait for ball to land.</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t">Dealer marks winning number, pays winners, clears table.</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">House Edge Comparison</div><div class="card"><table class="pt"><thead><tr><th>Wheel</th><th>House Edge</th></tr></thead><tbody>
+      <tr><td>🇪🇺 European (single 0)</td><td style="color:#7DC85A;font-weight:700">2.7%</td></tr>
+      <tr><td>🇺🇸 American (0 + 00)</td><td style="color:#E05845;font-weight:700">5.26%</td></tr>
+    </tbody></table></div></div>
+    <div class="rs"><div class="tip-block"><div class="tip-block-lbl">💡 Beginner Tip</div><div class="tip-block-txt">Always choose European over American roulette. The single zero cuts the house edge in half — 2.7% vs 5.26%.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════ RULE: CRAPS ══════════ -->
+<div id="s-rule-craps" class="screen">
+  <div class="rule-hdr">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Game Rules</div>
+    <div class="rule-gi" style="background:linear-gradient(135deg,rgba(26,107,90,0.2),rgba(10,15,20,1));border:1px solid rgba(26,107,90,0.2)">🎲</div>
+    <div class="rule-title">Craps</div><div class="rule-sub">Roll the dice. Beat the point.</div>
+  </div>
+  <div class="sa"><div class="rule-scroll">
+    <div class="rs"><div class="rs-title">Objective</div><div class="rs-body">Bet on the outcome of dice rolls. The "shooter" rolls, and players bet on what will happen each round.</div></div>
+    <div class="rs"><div class="rs-title">Setup</div><div class="rs-body">One player is the shooter. Everyone bets before the come-out roll. The table has many betting zones managed by multiple dealers.</div></div>
+    <div class="rs"><div class="rs-title">Come-Out Roll</div>
+      <div class="step"><div class="step-n">1</div><div class="step-t">Roll 7 or 11 → Pass Line bets win immediately (natural).</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Roll 2, 3, or 12 → Pass Line bets lose (craps).</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">Roll 4, 5, 6, 8, 9, or 10 → That number becomes "the Point."</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">After the Point is Set</div>
+      <div class="step"><div class="step-n">4</div><div class="step-t">Shooter keeps rolling until they hit the Point (Pass Line wins) or roll a 7 (Pass Line loses, shooter out).</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">Key Bets</div>
+      <div style="margin-bottom:8px"><span class="at">Pass Line</span><span class="rs-body"> 1.41% house edge — best starting bet.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Don't Pass</span><span class="rs-body"> Bet against the shooter. Slightly better odds.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Come Bet</span><span class="rs-body"> Like a Pass Line but after the come-out roll.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Odds Bet</span><span class="rs-body"> 0% house edge. Add behind Pass/Don't Pass. Best bet in the casino.</span></div>
+      <div><span class="at">Proposition Bets</span><span class="rs-body"> Center table bets with 10–17% house edge. Avoid.</span></div>
+    </div>
+    <div class="rs"><div class="tip-block"><div class="tip-block-lbl">💡 Beginner Tip</div><div class="tip-block-txt">Stick to Pass Line + Odds bets only. Ignore all the prop bets in the middle of the table — they look exciting but have terrible odds.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════ RULE: BACCARAT ══════════ -->
+<div id="s-rule-baccarat" class="screen">
+  <div class="rule-hdr">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Game Rules</div>
+    <div class="rule-gi" style="background:linear-gradient(135deg,rgba(87,141,65,0.15),rgba(10,15,20,1));border:1px solid rgba(87,141,65,0.15)">👑</div>
+    <div class="rule-title">Baccarat</div><div class="rule-sub">Banker vs Player. Closest to 9 wins.</div>
+  </div>
+  <div class="sa"><div class="rule-scroll">
+    <div class="rs"><div class="rs-title">Objective</div><div class="rs-body">Bet on which hand — Banker or Player — will score closest to 9, or whether they'll tie.</div></div>
+    <div class="rs"><div class="rs-title">Card Values</div><span class="at">2–9 = Face Value</span><span class="at">10, J, Q, K = 0</span><span class="at">Ace = 1</span></div>
+    <div class="rs"><div class="rs-title">Scoring</div><div class="rs-body">Totals only use the last digit. 15 = 5. 9+9 = 8 (not 18). The highest possible score is 9 (a "natural").</div></div>
+    <div class="rs"><div class="rs-title">How a Round Works</div>
+      <div class="step"><div class="step-n">1</div><div class="step-t">Place bet: Banker, Player, or Tie.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Two cards dealt to both Banker and Player hands.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">Third card drawn automatically per strict rules — player has no decisions.</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t">Hand closest to 9 wins. Ties push if you didn't bet Tie.</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">Payout & House Edge</div><div class="card"><table class="pt"><thead><tr><th>Bet</th><th>Pays</th><th>House Edge</th></tr></thead><tbody>
+      <tr><td>Banker</td><td style="color:#7DC85A;font-weight:700">0.95:1*</td><td style="color:#7DC85A">1.06%</td></tr>
+      <tr><td>Player</td><td style="color:var(--gold);font-weight:700">1:1</td><td style="color:var(--gold)">1.24%</td></tr>
+      <tr><td>Tie</td><td style="color:#E05845;font-weight:700">8:1</td><td style="color:#E05845">14.36%</td></tr>
+    </tbody></table><div style="font-size:11px;color:var(--tm);margin-top:8px">*5% commission on Banker wins</div></div></div>
+    <div class="rs"><div class="tip-block"><div class="tip-block-lbl">💡 Beginner Tip</div><div class="tip-block-txt">Always bet Banker. Even after the 5% commission, it has the lowest house edge. Never bet Tie — 14.36% is among the worst bets in any casino.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════ RULE: SLOTS ══════════ -->
+<div id="s-rule-slots" class="screen">
+  <div class="rule-hdr">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Game Rules</div>
+    <div class="rule-gi" style="background:linear-gradient(135deg,rgba(216,185,81,0.1),rgba(10,15,20,1));border:1px solid rgba(216,185,81,0.1)">🎰</div>
+    <div class="rule-title">Slot Machines</div><div class="rule-sub">Spin to win. RTP is everything.</div>
+  </div>
+  <div class="sa"><div class="rule-scroll">
+    <div class="rs"><div class="rs-title">Objective</div><div class="rs-body">Spin the reels and match symbols across active paylines to win. Results are determined by a Random Number Generator (RNG).</div></div>
+    <div class="rs"><div class="rs-title">Key Terms</div>
+      <div style="margin-bottom:8px"><span class="at">RTP</span><span class="rs-body"> Return to Player — % paid back over time. Higher is better. Look for 96%+.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Volatility</span><span class="rs-body"> Low = frequent small wins. High = rare big wins.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Paylines</span><span class="rs-body"> Lines across reels where matching symbols pay out.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Wild</span><span class="rs-body"> Substitutes for most other symbols to complete wins.</span></div>
+      <div style="margin-bottom:8px"><span class="at">Scatter</span><span class="rs-body"> Triggers bonus rounds regardless of payline position.</span></div>
+      <div><span class="at">Progressive Jackpot</span><span class="rs-body"> Prize that grows with every bet until someone wins.</span></div>
+    </div>
+    <div class="rs"><div class="rs-title">How a Round Works</div>
+      <div class="step"><div class="step-n">1</div><div class="step-t">Set your coin size and number of active paylines.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Press Spin. RNG instantly determines outcome.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">Reels animate to show result. Matching paylines pay out.</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t">Bonus symbols may trigger free spins or bonus games.</div></div>
+    </div>
+    <div class="rs"><div class="rs-title">Payout Table</div><div class="rs-body">Every machine has a paytable (usually accessible via a button). Read it before playing to understand symbol values and bonus triggers.</div></div>
+    <div class="rs"><div class="tip-block"><div class="tip-block-lbl">💡 Beginner Tip</div><div class="tip-block-txt">Higher denomination machines generally have higher RTP. Set a hard loss limit before playing, not after you start losing. Max bet isn't always required to trigger bonuses — read the paytable first.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════ TIPS ══════════ -->
+<div id="s-tips" class="screen">
+  <div class="hdr-bar">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="#D8B951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Home</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="hdr-title">Tips & Strategy</div>
+      <div onclick="goTo('s-saved')" style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--gold);background:rgba(216,185,81,0.1);border:1px solid var(--border-gold);border-radius:50px;padding:5px 12px;cursor:pointer;flex-shrink:0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--gold)" stroke="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Saved <span id="saved-count" style="background:var(--gold);color:#000;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-left:2px">0</span>
+      </div>
+    </div>
+    <div class="chip-row" id="tip-game-filter">
+      <div class="chip active" onclick="filterTips(this,'all')">All Games</div>
+      <div class="chip" onclick="filterTips(this,'blackjack')">Blackjack</div>
+      <div class="chip" onclick="filterTips(this,'poker')">Poker</div>
+      <div class="chip" onclick="filterTips(this,'roulette')">Roulette</div>
+      <div class="chip" onclick="filterTips(this,'craps')">Craps</div>
+      <div class="chip" onclick="filterTips(this,'slots')">Slots</div>
+      <div class="chip" onclick="filterTips(this,'baccarat')">Baccarat</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+      <span style="font-size:12px;color:var(--tm);flex-shrink:0">Level:</span>
+      <div style="display:flex;gap:6px;">
+        <div class="lvl-btn active" onclick="filterTipsLvl(this,'all')" style="height:28px;padding:0 12px;border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--border);background:rgba(216,185,81,0.15);color:var(--gold);cursor:pointer;font-family:var(--font);white-space:nowrap;">All</div>
+        <div class="lvl-btn" onclick="filterTipsLvl(this,'beginner')" style="height:28px;padding:0 12px;border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--ts);cursor:pointer;font-family:var(--font);white-space:nowrap;">Beginner</div>
+        <div class="lvl-btn" onclick="filterTipsLvl(this,'medium')" style="height:28px;padding:0 12px;border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--ts);cursor:pointer;font-family:var(--font);white-space:nowrap;">Intermediate</div>
+        <div class="lvl-btn" onclick="filterTipsLvl(this,'advanced')" style="height:28px;padding:0 12px;border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--ts);cursor:pointer;font-family:var(--font);white-space:nowrap;">Advanced</div>
+      </div>
+    </div>
+  </div>
+  <div class="sa">
+    <div class="tips-scroll" id="tips-list">
+      <!-- Blackjack -->
+      <div class="tp-card" data-game="blackjack" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🃏</span><span>Blackjack</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">The Dealer's Hidden Card = 10</div><div class="tp-body">Statistically the most common card worth 10 is in the deck. Always plan your strategy assuming the dealer's face-down card is a 10.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="blackjack" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>🃏</span><span>Blackjack</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Never Take Insurance</div><div class="tp-body">Insurance carries a massive 7.4% house edge. Over time, taking insurance costs you money — skip it every time, even with strong hands.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="blackjack" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>🃏</span><span>Blackjack</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Always Split Aces & Eights</div><div class="tp-body">Aces get a shot at blackjack each. Eights because 16 is the worst hand — split them into two winnable hands. Never deviate from this rule.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="blackjack" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>🃏</span><span>Blackjack</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Never Split Tens or Fives</div><div class="tp-body">20 is a near-certain winner — don't break it. Two fives = 10, which is a strong double-down hand. Splitting fives throws that away.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="blackjack" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>🃏</span><span>Blackjack</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Double Down on 11</div><div class="tp-body">When you have 11 and the dealer shows 2–10, double your bet. You have an excellent chance of hitting 21 or close to it.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="blackjack" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🃏</span><span>Blackjack</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Stand on Hard 17 and Above</div><div class="tp-body">Always stand on hard 17 or higher regardless of the dealer's upcard. The risk of busting is too high to take another card.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <!-- Poker -->
+      <div class="tp-card" data-game="poker" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>♠️</span><span>Poker</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Play Tight Early, Loose Late</div><div class="tp-body">From early positions, only play premium hands. From late position (the button), you can open wider — you act last and have more information to exploit.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="poker" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>♠️</span><span>Poker</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Understand Pot Odds</div><div class="tp-body">Before calling, compare the pot size to the call amount. If the pot pays better than your chance of hitting, the call is profitable long-term.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="poker" data-lvl="advanced"><div class="tp-hdr"><div class="tp-game"><span>♠️</span><span>Poker</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot on"></div></div></div><div class="tp-title">Bluff the Story, Not the Cards</div><div class="tp-body">A bluff only works when your betting tells a coherent story. If you checked the flop but fire a huge river bet, it doesn't add up. Bluff when your actions represent a logical hand.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="poker" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>♠️</span><span>Poker</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Protect Your Hand</div><div class="tp-body">Always keep a chip or card protector on your cards. If your hand is accidentally mucked (folded by dealer), you lose it regardless of its value.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="poker" data-lvl="advanced"><div class="tp-hdr"><div class="tp-game"><span>♠️</span><span>Poker</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot on"></div></div></div><div class="tp-title">Read Betting Patterns, Not Just Cards</div><div class="tp-body">Pay attention to how opponents bet, not just what cards might be out. Sizing, timing, and history reveal more than the community cards ever will.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <!-- Roulette -->
+      <div class="tp-card" data-game="roulette" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎡</span><span>Roulette</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Outside Bets = Longer Sessions</div><div class="tp-body">Red/Black and Odd/Even only lose to 0 (or 00). They let your bankroll last much longer than chasing single numbers. Perfect for casual sessions.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="roulette" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎡</span><span>Roulette</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">European Over American</div><div class="tp-body">European roulette has half the house edge of American (2.7% vs 5.26%). Always choose European when you have the option.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="roulette" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>🎡</span><span>Roulette</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">No System Beats the House</div><div class="tp-body">Martingale, Fibonacci, D'Alembert — none change the house edge. They redistribute risk and can wipe your bankroll fast. Set a loss limit before you sit down.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="roulette" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎡</span><span>Roulette</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Set Your Loss Limit First</div><div class="tp-body">Decide how much you're willing to lose before you sit down. The excitement of the wheel makes it easy to exceed your budget without a firm limit in place.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <!-- Craps -->
+      <div class="tp-card" data-game="craps" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎲</span><span>Craps</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Start with Pass Line Only</div><div class="tp-body">The Pass Line bet has a 1.41% house edge — one of the best in the casino. Ignore all prop bets in the center of the table. They carry 10%+ house edges.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="craps" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>🎲</span><span>Craps</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Take Maximum Odds on Pass Line</div><div class="tp-body">The Odds bet behind your Pass Line bet has 0% house edge — one of the only such bets in any casino. Always take maximum odds the table allows.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="craps" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎲</span><span>Craps</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Avoid Center Table Bets</div><div class="tp-body">Proposition bets in the center of the craps table look exciting but have terrible odds. Hardways, Any Seven, and Any Craps all carry massive house edges.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <!-- Slots -->
+      <div class="tp-card" data-game="slots" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎰</span><span>Slots</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Higher Denomination = Higher RTP</div><div class="tp-body">Dollar slots usually return more than quarter slots, which return more than penny slots. If your budget allows, go up a denomination for better odds.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="slots" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎰</span><span>Slots</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Read the Paytable First</div><div class="tp-body">Max bet isn't always required to trigger bonuses — it depends on the machine. Always read the paytable before playing to understand bonus conditions and symbol values.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="slots" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>🎰</span><span>Slots</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Set a Hard Loss Limit</div><div class="tp-body">Set your budget before you sit, not after you start losing. Slots are fast and immersive — without a firm limit you'll blow your bankroll before you realize it.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <!-- Baccarat -->
+      <div class="tp-card" data-game="baccarat" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>👑</span><span>Baccarat</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Always Bet the Banker</div><div class="tp-body">The Banker bet wins slightly more than 50% of the time. Even after the 5% commission, it's statistically your best bet every hand. Don't overthink it.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="baccarat" data-lvl="beginner"><div class="tp-hdr"><div class="tp-game"><span>👑</span><span>Baccarat</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot"></div><div class="tp-dot"></div></div></div><div class="tp-title">Avoid the Tie Bet Completely</div><div class="tp-body">The Tie bet pays 8:1 but carries a 14.36% house edge — one of the worst in the casino. Never bet Tie regardless of how long since a tie has appeared.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+      <div class="tp-card" data-game="baccarat" data-lvl="medium"><div class="tp-hdr"><div class="tp-game"><span>👑</span><span>Baccarat</span></div><div class="tp-diff"><div class="tp-dot on"></div><div class="tp-dot on"></div><div class="tp-dot"></div></div></div><div class="tp-title">Ignore Scorecards and Streaks</div><div class="tp-body">Each hand in baccarat is completely independent. The bead road and big road scorecards displayed at tables track history, but past results don't predict future hands.</div><div class="tp-footer"><button class="save-btn" onclick="toggleSave(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip</button></div></div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti active" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M4 4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4zm4 17a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H9a1 1 0 0 1-1-1zm4-4v3h-1v-3H9v-1h6v1h-3z"/><rect x="4" y="4" width="16" height="14" rx="2" fill="#D8B951"/><rect x="2" y="9" width="20" height="1.5" fill="rgba(0,0,0,0.25)"/><circle cx="8" cy="13" r="1.5" fill="rgba(0,0,0,0.3)"/><path d="M11 13h4M13 11v4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ GLOSSARY ══════════ -->
+<div id="s-glossary" class="screen">
+  <div class="hdr-bar" style="padding-bottom:10px">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="#D8B951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Home</div>
+    <div class="hdr-title" style="margin-bottom:12px">Casino Glossary</div>
+    <div class="gl-search"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search terms…" id="gl-search-inp" oninput="glossarySearch(this.value)"></div>
+
+  </div>
+  <div class="alpha" id="gl-alpha">
+    <button class="alpha-btn active" onclick="alphaJump(this,'A')">A</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'B')">B</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'C')">C</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'D')">D</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'E')">E</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'F')">F</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'G')">G</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'H')">H</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'J')">J</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'M')">M</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'N')">N</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'P')">P</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'R')">R</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'S')">S</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'T')">T</button>
+    <button class="alpha-btn" onclick="alphaJump(this,'W')">W</button>
+  </div>
+  <div class="sa" id="gl-sa">
+    <div class="gl-scroll" id="gl-list">
+      <!-- A -->
+      <div class="gl-group" data-letter="A">
+        <div class="gl-letter">A</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Action</div><div class="gl-def">Total amount wagered during a session. Used by casinos to calculate comps.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Ace</div><div class="gl-def">In blackjack, counts as 1 or 11 — the most flexible card in the game.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">All-In</div><div class="gl-def">Betting all remaining chips. If called, a side pot is created for other players.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+      </div>
+      <!-- B -->
+      <div class="gl-group" data-letter="B">
+        <div class="gl-letter">B</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Bankroll</div><div class="gl-def">Total money set aside for gambling. The single most important discipline tool.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Blind</div><div class="gl-def">Forced bets posted before cards are dealt in poker. Small and big blind create initial action.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Bust</div><div class="gl-def">Going over 21 in blackjack. An automatic loss, regardless of dealer's hand.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Bad Beat</div><div class="gl-def">Losing a hand you were statistically heavily favored to win.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+      </div>
+      <!-- C -->
+      <div class="gl-group" data-letter="C">
+        <div class="gl-letter">C</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Cage</div><div class="gl-def">The cashier area where chips are exchanged for cash.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Color Up</div><div class="gl-def">Exchanging small chips for larger denomination chips before leaving a table.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Comp</div><div class="gl-def">Complimentary perks: free drinks, rooms, meals — based on your action.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="phrase"><div class="gl-name">Cards Speak</div><div class="gl-def">Hand value is determined by the cards, not by what you announce. No need to declare your hand.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+        <div class="gl-term" data-cat="phrase"><div class="gl-name">Checks Play</div><div class="gl-def">Dealer announces to pit boss that a large denomination chip bet has been placed.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="phrase"><div class="gl-name">Coloring Up</div><div class="gl-def">Dealer phrase when a player exchanges small chips for larger ones before leaving.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Come Bet</div><div class="gl-def">In craps, same as Pass Line but placed after the point is established.</div><div class="gl-tags"><span class="gl-tag">Craps</span></div></div>
+      </div>
+      <!-- D -->
+      <div class="gl-group" data-letter="D">
+        <div class="gl-letter">D</div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Double Down</div><div class="gl-def">In blackjack, doubling your bet in exchange for exactly one more card.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Don't Pass</div><div class="gl-def">In craps, betting against the shooter. Slightly better odds than Pass Line.</div><div class="gl-tags"><span class="gl-tag">Craps</span></div></div>
+      </div>
+      <!-- E -->
+      <div class="gl-group" data-letter="E">
+        <div class="gl-letter">E</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Even Money</div><div class="gl-def">A bet that pays 1:1 — you win exactly what you wagered.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">En Prison</div><div class="gl-def">French roulette rule: if 0 hits on an even-money bet, the bet is "imprisoned" for one more spin rather than lost.</div><div class="gl-tags"><span class="gl-tag">Roulette</span></div></div>
+      </div>
+      <!-- F -->
+      <div class="gl-group" data-letter="F">
+        <div class="gl-letter">F</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Fill</div><div class="gl-def">When casino staff brings more chips to a dealer who is running low at the table.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Fold</div><div class="gl-def">Discarding your hand and forfeiting any claim to the pot in poker.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Flop</div><div class="gl-def">First three community cards revealed in Texas Hold'em.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+      </div>
+      <!-- G -->
+      <div class="gl-group" data-letter="G">
+        <div class="gl-letter">G</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">George</div><div class="gl-def">Casino slang for a generous tipper. Dealers love a George at their table.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Grind</div><div class="gl-def">Playing carefully over a long session, slowly grinding out small profits.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+      </div>
+      <!-- H -->
+      <div class="gl-group" data-letter="H">
+        <div class="gl-letter">H</div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Hard Hand</div><div class="gl-def">A blackjack hand without an Ace, or with an Ace counted as 1. No flexibility.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">High Roller</div><div class="gl-def">A player who consistently bets large amounts. Qualifies for premium casino treatment.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">House Edge</div><div class="gl-def">The mathematical advantage the casino holds on every bet, expressed as a percentage.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Handle</div><div class="gl-def">Total amount of money bet at a table or casino over a given time period.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+      </div>
+      <!-- J -->
+      <div class="gl-group" data-letter="J">
+        <div class="gl-letter">J</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Junket</div><div class="gl-def">Casino-organized trip offering discounted travel/lodging to high rollers in exchange for a gaming commitment.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+      </div>
+      <!-- M -->
+      <div class="gl-group" data-letter="M">
+        <div class="gl-letter">M</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Marker</div><div class="gl-def">A line of credit extended by the casino, signed like a check. Must be repaid.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Muck</div><div class="gl-def">Discarded cards pile. In poker, a mucked hand is dead and cannot be retrieved.</div><div class="gl-tags"><span class="gl-tag">Poker</span><span class="gl-tag">Blackjack</span></div></div>
+      </div>
+      <!-- N -->
+      <div class="gl-group" data-letter="N">
+        <div class="gl-letter">N</div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Natural</div><div class="gl-def">An Ace + 10-value card in blackjack (pays 3:2). In baccarat, a first-two-card total of 8 or 9.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span><span class="gl-tag">Baccarat</span></div></div>
+        <div class="gl-term" data-cat="phrase"><div class="gl-name">No More Bets</div><div class="gl-def">Dealer call in roulette meaning the ball is spinning and no new bets can be placed.</div><div class="gl-tags"><span class="gl-tag">Roulette</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Nuts</div><div class="gl-def">The best possible hand given the community cards on the board in poker.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+      </div>
+      <!-- P -->
+      <div class="gl-group" data-letter="P">
+        <div class="gl-letter">P</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Pit</div><div class="gl-def">Restricted area surrounded by gaming tables where supervisors manage the floor.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Pit Boss</div><div class="gl-def">Casino supervisor overseeing table games in a pit. Handles disputes and large payouts.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Push</div><div class="gl-def">A tie between player and dealer. Your bet is returned — no win or loss.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span><span class="gl-tag">Baccarat</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Pass Line</div><div class="gl-def">The most basic bet in craps. Win on 7/11, lose on 2/3/12, set a point otherwise.</div><div class="gl-tags"><span class="gl-tag">Craps</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Progressive Jackpot</div><div class="gl-def">A jackpot that grows with every bet placed until someone hits the winning combination.</div><div class="gl-tags"><span class="gl-tag">Slots</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Press</div><div class="gl-def">Increasing your bet after a win, typically by adding your winnings to your original bet.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+      </div>
+      <!-- R -->
+      <div class="gl-group" data-letter="R">
+        <div class="gl-letter">R</div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Rake</div><div class="gl-def">Percentage the casino takes from each poker pot. Typically 2.5–5% with a cap.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">RTP</div><div class="gl-def">Return to Player. Percentage of all bets a slot machine pays back over time. Higher = better.</div><div class="gl-tags"><span class="gl-tag">Slots</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Rack</div><div class="gl-def">The tray in front of a dealer that holds their chips organized by denomination.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+      </div>
+      <!-- S -->
+      <div class="gl-group" data-letter="S">
+        <div class="gl-letter">S</div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Soft Hand</div><div class="gl-def">A blackjack hand with an Ace counted as 11. Soft 17 = A+6. More flexible than hard.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span></div></div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Shoe</div><div class="gl-def">A dealing device that holds multiple decks of cards. Standard in most blackjack and baccarat tables.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span><span class="gl-tag">Baccarat</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Scatter</div><div class="gl-def">A slot symbol that pays out regardless of payline position and often triggers bonus rounds.</div><div class="gl-tags"><span class="gl-tag">Slots</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Straight Up</div><div class="gl-def">In roulette, betting on a single number. Pays 35:1 but has a 2.7% chance of winning.</div><div class="gl-tags"><span class="gl-tag">Roulette</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Surrender</div><div class="gl-def">Forfeit half your bet and end the blackjack hand. Ideal when facing very unfavorable odds.</div><div class="gl-tags"><span class="gl-tag">Blackjack</span></div></div>
+        <div class="gl-term" data-cat="phrase"><div class="gl-name">Same Bet?</div><div class="gl-def">Dealer asking if you want to keep the same wager for the next round.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+      </div>
+      <!-- T -->
+      <div class="gl-group" data-letter="T">
+        <div class="gl-letter">T</div>
+        <div class="gl-term" data-cat="general"><div class="gl-name">Toke</div><div class="gl-def">A tip given to a dealer. Industry standard is $1–$5 per hour at low-stakes tables.</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Tilt</div><div class="gl-def">Playing emotionally after a bad beat. One of the biggest leaks in poker. Walk away instead.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Turn</div><div class="gl-def">The fourth community card revealed in Texas Hold'em, followed by a betting round.</div><div class="gl-tags"><span class="gl-tag">Poker</span></div></div>
+      </div>
+      <!-- W -->
+      <div class="gl-group" data-letter="W">
+        <div class="gl-letter">W</div>
+        <div class="gl-term" data-cat="phrase"><div class="gl-name">Winner Winner</div><div class="gl-def">Traditional dealer call when a player wins. Full phrase: "Winner winner, chicken dinner."</div><div class="gl-tags"><span class="gl-tag">All Games</span></div></div>
+        <div class="gl-term" data-cat="game"><div class="gl-name">Wild</div><div class="gl-def">A slot symbol that substitutes for most others to complete winning combinations.</div><div class="gl-tags"><span class="gl-tag">Slots</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti active" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M4 4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4zm4 17a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H9a1 1 0 0 1-1-1zm4-4v3h-1v-3H9v-1h6v1h-3z"/><rect x="4" y="4" width="16" height="14" rx="2" fill="#D8B951"/><rect x="2" y="9" width="20" height="1.5" fill="rgba(0,0,0,0.25)"/><circle cx="8" cy="13" r="1.5" fill="rgba(0,0,0,0.3)"/><path d="M11 13h4M13 11v4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ ETIQUETTE ══════════ -->
+<div id="s-etiquette" class="screen">
+  <div class="hdr-bar">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="#D8B951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Home</div>
+    <div class="hdr-title" style="margin-bottom:4px">Casino Etiquette</div>
+    <div style="font-size:13px;color:var(--ts)">Act like a pro from day one</div>
+  </div>
+  <div class="sa"><div class="eq-scroll">
+    <div class="eq-section"><div class="eq-sh"><div class="eq-icon">🪑</div><div class="eq-title">At the Table</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Wait for a pause between hands before sitting down. Never interrupt a live round.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Place cash flat on the table — never hand it directly to the dealer. Say "change please."</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Never touch your bet once cards are dealt. Hands away from the betting circle.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Keep your phone away. Never photograph chips, cards, or other players.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Don't offer unsolicited advice to other players, even if they're making obvious mistakes.</div></div>
+    </div>
+    <div class="eq-section"><div class="eq-sh"><div class="eq-icon">🃏</div><div class="eq-title">Cards & Chips</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">In hand-dealt games, hold cards with one hand only. Never take them below the table.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Never bend, mark, or damage cards — this is a serious offense in casinos.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Stack chips neatly, highest denomination on the bottom. Messy stacks slow the game.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">In poker, don't splash the pot — place bets clearly in front of you.</div></div>
+    </div>
+    <div class="eq-section"><div class="eq-sh"><div class="eq-icon">💸</div><div class="eq-title">Tipping Dealers</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Tipping is customary but not mandatory. Most dealers rely on tips as part of their income.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Good moments: after a big win, when leaving, or place a small chip on top of your bet as a "bet for the dealer."</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">At low-stakes US tables, $1–$5 per hour is a reasonable guideline.</div></div>
+    </div>
+    <div class="eq-section"><div class="eq-sh"><div class="eq-icon">🗣️</div><div class="eq-title">With Staff & Players</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Be courteous. Dealers don't control the cards — they're doing their job.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">If you believe an error was made, stay calm and ask for the pit boss. Don't argue at the table.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Celebrate wins with restraint. Don't gloat over other players' losses.</div></div>
+    </div>
+    <div class="eq-section"><div class="eq-sh"><div class="eq-icon">🍸</div><div class="eq-title">Alcohol</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Free drinks are common in US casinos — tip the cocktail server $1–$2 per drink.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Free alcohol is a casino strategy. Don't let it compromise your decision-making or bankroll discipline.</div></div>
+    </div>
+    <div class="eq-section"><div class="eq-sh"><div class="eq-icon">🚶</div><div class="eq-title">Knowing When to Leave</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Set a win limit and a loss limit before you sit down. When either is hit, walk away.</div></div>
+      <div class="eq-rule"><div class="eq-dot"></div><div class="eq-txt">Never chase losses. The discipline to leave is the most important skill a gambler can have.</div></div>
+    </div>
+  </div></div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti active" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M4 4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4zm4 17a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H9a1 1 0 0 1-1-1zm4-4v3h-1v-3H9v-1h6v1h-3z"/><rect x="4" y="4" width="16" height="14" rx="2" fill="#D8B951"/><rect x="2" y="9" width="20" height="1.5" fill="rgba(0,0,0,0.25)"/><circle cx="8" cy="13" r="1.5" fill="rgba(0,0,0,0.3)"/><path d="M11 13h4M13 11v4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ ODDS CALC ══════════ -->
+<div id="s-odds" class="screen">
+  <div class="hdr-bar">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="#D8B951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Home</div>
+    <div class="hdr-title" style="margin-bottom:12px">Odds Calculator</div>
+    <div class="chip-row">
+      <div class="chip active" onclick="switchOdds(this,'bj')">Blackjack</div>
+      <div class="chip" onclick="switchOdds(this,'roulette')">Roulette</div>
+      <div class="chip" onclick="switchOdds(this,'craps')">Craps</div>
+      <div class="chip" onclick="switchOdds(this,'baccarat')">Baccarat</div>
+    </div>
+  </div>
+  <div class="sa"><div class="oc-scroll">
+    <!-- Blackjack -->
+    <div id="oc-bj">
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Blackjack Payout Calculator</div>
+        <div style="font-size:13px;color:var(--ts);margin-bottom:10px">Enter your bet size</div>
+        <input class="oc-inp" type="number" placeholder="Bet amount ($)" value="50" id="bj-bet" oninput="calcBJ()">
+        <div class="oc-res-row" style="margin-bottom:0">
+          <div class="oc-box"><div class="oc-label">Win (1:1)</div><div class="oc-val gn" id="bj-r1">$50</div></div>
+          <div class="oc-box"><div class="oc-label">Natural (3:2)</div><div class="oc-val gld" id="bj-r2">$75</div></div>
+          <div class="oc-box"><div class="oc-label">Insurance (2:1)</div><div class="oc-val" id="bj-r3">$25</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">House Edge by Rule Set</div>
+        <div style="font-size:12px;color:var(--ts);margin-bottom:12px">Toggle rules to see their effect on house edge</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:var(--ts)">Number of decks</span>
+            <div style="display:flex;gap:6px">
+              <div class="deck-btn active" data-decks="1" onclick="bjToggleDecks(this)" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--gs);color:#000;border:none;cursor:pointer;font-family:var(--font)">1</div>
+              <div class="deck-btn" data-decks="2" onclick="bjToggleDecks(this)" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg4);color:var(--ts);border:1px solid var(--border);cursor:pointer;font-family:var(--font)">2</div>
+              <div class="deck-btn" data-decks="4" onclick="bjToggleDecks(this)" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg4);color:var(--ts);border:1px solid var(--border);cursor:pointer;font-family:var(--font)">4</div>
+              <div class="deck-btn" data-decks="6" onclick="bjToggleDecks(this)" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg4);color:var(--ts);border:1px solid var(--border);cursor:pointer;font-family:var(--font)">6</div>
+              <div class="deck-btn" data-decks="8" onclick="bjToggleDecks(this)" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg4);color:var(--ts);border:1px solid var(--border);cursor:pointer;font-family:var(--font)">8</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:var(--ts)">Dealer hits soft 17</span>
+            <div id="bj-s17" onclick="bjToggle('s17')" style="width:44px;height:24px;background:var(--gp);border-radius:12px;cursor:pointer;position:relative;transition:background 0.2s"><div id="bj-s17-knob" style="position:absolute;top:2px;right:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:right 0.2s"></div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:var(--ts)">Surrender allowed</span>
+            <div id="bj-surr" onclick="bjToggle('surr')" style="width:44px;height:24px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;cursor:pointer;position:relative;transition:background 0.2s"><div id="bj-surr-knob" style="position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--ts);border-radius:50%;transition:left 0.2s"></div></div>
+          </div>
+        </div>
+        <div style="background:var(--bg4);border-radius:12px;padding:14px;text-align:center">
+          <div style="font-size:12px;color:var(--tm);margin-bottom:6px">ESTIMATED HOUSE EDGE</div>
+          <div style="font-size:28px;font-weight:700" id="bj-edge-val">0.17%</div>
+          <div style="font-size:12px;color:var(--ts);margin-top:4px" id="bj-edge-note">1 deck · Dealer stands soft 17 · Surrender allowed</div>
+        </div>
+      </div>
+    </div>
+    <!-- Roulette -->
+    <div id="oc-roulette" style="display:none">
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Roulette Calculator</div>
+        <div style="font-size:13px;color:var(--ts);margin-bottom:10px">Select bet type and enter amount</div>
+        <select class="oc-inp" id="rl-type" onchange="calcRoulette()" style="height:48px;margin-bottom:14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238A9AAD' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px">
+          <option value="straight">Straight Up (1 number)</option>
+          <option value="split">Split (2 numbers)</option>
+          <option value="street">Street (3 numbers)</option>
+          <option value="corner">Corner (4 numbers)</option>
+          <option value="line">Six Line (6 numbers)</option>
+          <option value="dozen">Dozen / Column (12 numbers)</option>
+          <option value="even">Red/Black · Odd/Even</option>
+        </select>
+        <input class="oc-inp" type="number" placeholder="Bet amount ($)" value="25" id="rl-bet" oninput="calcRoulette()">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div class="oc-box"><div class="oc-label">Payout if win</div><div class="oc-val gld" id="rl-pay">$875</div></div>
+          <div class="oc-box"><div class="oc-label">Win probability</div><div class="oc-val" id="rl-prob">2.7%</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="oc-box"><div class="oc-label">🇪🇺 EU edge</div><div class="oc-val gn" id="rl-eu">2.70%</div></div>
+          <div class="oc-box"><div class="oc-label">🇺🇸 US edge</div><div class="oc-val rd" id="rl-us">5.26%</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Craps -->
+    <div id="oc-craps" style="display:none">
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Craps Bet Calculator</div>
+        <div style="font-size:13px;color:var(--ts);margin-bottom:10px">Select a bet type</div>
+        <select class="oc-inp" id="cr-type" onchange="calcCraps()" style="height:44px;margin-bottom:0;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238A9AAD' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px">
+          <option value="pass">Pass Line</option>
+          <option value="dontpass">Don't Pass</option>
+          <option value="passodds">Pass Line + Full Odds</option>
+          <option value="come">Come Bet</option>
+          <option value="place6">Place 6 or 8</option>
+          <option value="place5">Place 5 or 9</option>
+          <option value="hard6">Hardway 6 or 8</option>
+          <option value="hard4">Hardway 4 or 10</option>
+          <option value="any7">Any Seven</option>
+          <option value="anycraps">Any Craps</option>
+          <option value="yo">Yo (11)</option>
+        </select>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="oc-box"><div class="oc-label">True Odds</div><div class="oc-val" id="cr-true">251:244</div></div>
+          <div class="oc-box"><div class="oc-label">Casino Pays</div><div class="oc-val gld" id="cr-pays">1:1</div></div>
+          <div class="oc-box"><div class="oc-label">House Edge</div><div class="oc-val gn" id="cr-edge">1.41%</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Best vs Worst Bets</div>
+        <div style="font-size:11px;font-weight:700;color:var(--gn-l);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">✅ Best bets</div>
+        <div class="oc-cmp-row"><span class="oc-cmp-lbl">Pass Line + Full Odds</span><span class="oc-cmp-val best">~0%</span></div>
+        <div class="oc-cmp-row"><span class="oc-cmp-lbl">Don't Pass</span><span class="oc-cmp-val best">1.36%</span></div>
+        <div class="oc-cmp-row"><span class="oc-cmp-lbl">Pass Line</span><span class="oc-cmp-val best">1.41%</span></div>
+        <div style="font-size:11px;font-weight:700;color:#E05845;text-transform:uppercase;letter-spacing:0.5px;margin:10px 0 6px">❌ Worst bets</div>
+        <div class="oc-cmp-row"><span class="oc-cmp-lbl">Hardway 4 or 10</span><span class="oc-cmp-val worst">11.1%</span></div>
+        <div class="oc-cmp-row"><span class="oc-cmp-lbl">Any Craps</span><span class="oc-cmp-val worst">11.1%</span></div>
+        <div class="oc-cmp-row"><span class="oc-cmp-lbl">Any Seven</span><span class="oc-cmp-val worst">16.67%</span></div>
+      </div>
+    </div>
+    <!-- Baccarat -->
+    <div id="oc-baccarat" style="display:none">
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px">Baccarat — All Three Bets</div>
+        <div style="width:100%;border-collapse:collapse;display:table">
+          <div style="display:table;width:100%;border-collapse:collapse">
+            <div style="display:table-header-group">
+              <div style="display:table-row">
+                <div style="display:table-cell;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border)">Bet</div>
+                <div style="display:table-cell;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border)">Pays</div>
+                <div style="display:table-cell;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border)">House Edge</div>
+                <div style="display:table-cell;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border)">Verdict</div>
+              </div>
+            </div>
+            <div style="display:table-row-group">
+              <div style="display:table-row;background:rgba(87,141,65,0.06)">
+                <div style="display:table-cell;font-size:13px;font-weight:700;color:var(--tp);padding:12px 10px">Banker</div>
+                <div style="display:table-cell;font-size:13px;color:var(--ts);padding:12px 10px">0.95:1*</div>
+                <div style="display:table-cell;font-size:13px;font-weight:700;color:#7DC85A;padding:12px 10px">1.06%</div>
+                <div style="display:table-cell;font-size:12px;font-weight:700;color:#7DC85A;padding:12px 10px">✅ Best</div>
+              </div>
+              <div style="display:table-row">
+                <div style="display:table-cell;font-size:13px;font-weight:700;color:var(--tp);padding:12px 10px">Player</div>
+                <div style="display:table-cell;font-size:13px;color:var(--ts);padding:12px 10px">1:1</div>
+                <div style="display:table-cell;font-size:13px;font-weight:700;color:var(--gold);padding:12px 10px">1.24%</div>
+                <div style="display:table-cell;font-size:12px;font-weight:700;color:var(--gold);padding:12px 10px">✓ OK</div>
+              </div>
+              <div style="display:table-row;background:rgba(192,57,43,0.06)">
+                <div style="display:table-cell;font-size:13px;font-weight:700;color:var(--tp);padding:12px 10px">Tie</div>
+                <div style="display:table-cell;font-size:13px;color:var(--ts);padding:12px 10px">8:1</div>
+                <div style="display:table-cell;font-size:13px;font-weight:700;color:#E05845;padding:12px 10px">14.36%</div>
+                <div style="display:table-cell;font-size:12px;font-weight:700;color:#E05845;padding:12px 10px">❌ Avoid</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--tm);margin-top:10px">*5% commission deducted from Banker wins</div>
+      </div>
+      <div style="background:rgba(216,185,81,0.07);border:1px solid var(--border-gold);border-radius:12px;padding:16px">
+        <div style="font-size:12px;font-weight:700;color:var(--gn-l);margin-bottom:8px">📌 THE SIMPLE RULE</div>
+        <div style="font-size:13px;color:var(--ts);line-height:1.6">Always bet Banker. Even after the 5% commission it beats Player. Never bet Tie — 14.36% is among the worst bets in any casino in the world.</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti active" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M4 4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4zm4 17a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H9a1 1 0 0 1-1-1zm4-4v3h-1v-3H9v-1h6v1h-3z"/><rect x="4" y="4" width="16" height="14" rx="2" fill="#D8B951"/><rect x="2" y="9" width="20" height="1.5" fill="rgba(0,0,0,0.25)"/><circle cx="8" cy="13" r="1.5" fill="rgba(0,0,0,0.3)"/><path d="M11 13h4M13 11v4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div id="s-quiz" class="screen">
+  <div class="hdr-bar" style="padding-bottom:12px">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="#D8B951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Home</div>
+    <div class="hdr-title">Find My Game</div>
+  </div>
+  <div id="quiz-questions-wrap">
+    <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="q-prog" style="width:25%"></div></div>
+    <div class="quiz-prog-txt" id="q-prog-txt">Question 1 of 4</div>
+    <div class="quiz-q-txt" id="q-text">How important is it that your success depends on skill?</div>
+    <div class="quiz-choices" id="q-choices">
+      <div class="q-choice" onclick="qSel(this)"><div class="q-radio"><div class="q-radio-dot"></div></div><div class="q-txt">Mostly luck — I want to just enjoy the ride</div></div>
+      <div class="q-choice sel" onclick="qSel(this)"><div class="q-radio"><div class="q-radio-dot"></div></div><div class="q-txt">A mix of skill and luck</div></div>
+      <div class="q-choice" onclick="qSel(this)"><div class="q-radio"><div class="q-radio-dot"></div></div><div class="q-txt">Mostly skill — I want my decisions to matter</div></div>
+    </div>
+    <div style="padding:0 20px"><button class="btn-p" id="q-next-btn" onclick="quizNext()">Next Question →</button></div>
+  </div>
+  <div id="quiz-results-wrap" style="display:none" class="sa">
+    <div style="padding:0 20px 20px">
+      <div style="font-size:20px;font-weight:700;color:var(--tp);margin-bottom:4px">Your Best Matches 🎯</div>
+      <div style="font-size:13px;color:var(--ts);margin-bottom:16px">Based on your answers</div>
+      <div id="quiz-res-cards"></div>
+      <button class="btn-outline" style="margin-top:8px" onclick="resetQuiz()">← Retake Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SAVED TIPS ══════════ -->
+<div id="s-saved" class="screen">
+  <div class="hdr-bar">
+    <div class="back-row" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="#D8B951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Tips &amp; Strategy</div>
+    <div class="hdr-title">Saved Tips</div>
+  </div>
+  <div class="sa">
+    <div style="padding:0 20px 100px" id="saved-list">
+      <div style="text-align:center;padding:40px 20px;color:var(--tm);font-size:14px">No saved tips yet.<br><span style="font-size:12px">Tap "Save Tip" on any card to bookmark it here.</span></div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti active" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><path d="M4 4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4zm4 17a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H9a1 1 0 0 1-1-1zm4-4v3h-1v-3H9v-1h6v1h-3z"/><rect x="4" y="4" width="16" height="14" rx="2" fill="#D8B951"/><rect x="2" y="9" width="20" height="1.5" fill="rgba(0,0,0,0.25)"/><circle cx="8" cy="13" r="1.5" fill="rgba(0,0,0,0.3)"/><path d="M11 13h4M13 11v4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ BANKROLL ══════════ -->
+<div id="s-bankroll" class="screen">
+  <div class="hdr-bar">
+    <div class="hdr-title">Bankroll Manager</div>
+    <div class="bk-tabs">
+      <div class="bk-tab active" onclick="bkTab(this,'session')">Session</div>
+      <div class="bk-tab" onclick="bkTab(this,'history')">History</div>
+    </div>
+  </div>
+  <div class="sa">
+    <!-- SESSION -->
+    <div id="bk-session" style="padding:0 20px 100px">
+      <div class="bk-display">
+        <div class="bk-label">Current Balance</div>
+        <div class="bk-amount" id="bk-bal">$500</div>
+        <div class="bk-change pos" id="bk-change">+$0 (0.0%)</div>
+      </div>
+      <div class="bk-bar"><div class="bk-bar-fill" id="bk-bar" style="width:100%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--tm);margin-bottom:16px"><span>Stop Loss: $350</span><span>Budget: $500</span></div>
+
+      <div class="log-form">
+        <label>Game</label>
+        <select class="log-sel" id="bk-game" style="background-image:url('data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%238A9AAD\' stroke-width=\'2\'><polyline points=\'6 9 12 15 18 9\'/></svg>');background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;">
+          <option value="Blackjack">🃏 Blackjack</option>
+          <option value="Poker">♠️ Poker</option>
+          <option value="Roulette">🎡 Roulette</option>
+          <option value="Craps">🎲 Craps</option>
+          <option value="Baccarat">👑 Baccarat</option>
+          <option value="Slots">🎰 Slots</option>
+        </select>
+        <label>Amount ($)</label>
+        <input class="log-inp" type="number" id="bk-adj" value="25" placeholder="25" style="margin-bottom:0;">
+      </div>
+
+      <div class="adj-row">
+        <button class="adj-btn adj-m" onclick="bkAdjust(-1)">−</button>
+        <div style="flex:1;text-align:center;font-size:13px;color:var(--ts)">Record a win or loss</div>
+        <button class="adj-btn adj-p" onclick="bkAdjust(1)">+</button>
+      </div>
+      <button class="btn-outline" style="margin-top:8px" onclick="bkEndSession()">End Session & Save</button>
+    </div>
+    <!-- HISTORY -->
+    <div id="bk-history" style="display:none;padding:0 20px 100px">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-lbl">Sessions</div><div class="stat-val" id="bk-h-sess">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Net Result</div><div class="stat-val" id="bk-h-net" style="color:#7DC85A">$0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Best Session</div><div class="stat-val" id="bk-h-best" style="color:#7DC85A">—</div></div>
+        <div class="stat-box"><div class="stat-lbl">Win Rate</div><div class="stat-val" id="bk-h-wr">—</div></div>
+      </div>
+      <div style="font-size:15px;font-weight:600;color:var(--tp);margin-bottom:10px">Session History</div>
+      <div id="bk-h-list"><div style="font-size:13px;color:var(--tm);text-align:center;padding:24px">No sessions recorded yet. Play a session and tap "End Session & Save."</div></div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="2" y="8.5" width="20" height="1.5" fill="rgba(255,255,255,0.12)"/><circle cx="7" cy="13" r="1.5" fill="rgba(255,255,255,0.2)"/><path d="M11 13h4M13 11v4" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round"/><rect x="8" y="17" width="8" height="2" rx="1"/><rect x="11" y="19" width="2" height="3" rx="1"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti active" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(0,0,0,0.25)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(0,0,0,0.3)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(0,0,0,0.2)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+<!-- ══════════ STATS ══════════ -->
+<div id="s-stats" class="screen">
+  <div class="hdr-bar">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div><div class="hdr-title" style="margin-bottom:2px">My Stats</div><div style="font-size:13px;color:var(--ts)" id="st-sub">Alex · Casual Player</div></div>
+      <div style="width:48px;height:48px;border-radius:14px;background:var(--gp);display:flex;align-items:center;justify-content:center;font-size:22px">🃏</div>
+    </div>
+  </div>
+  <div class="sa"><div style="padding:0 20px 100px">
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-lbl">Sessions</div><div class="stat-val" id="st-sess">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">Net Result</div><div class="stat-val" id="st-net" style="color:#7DC85A">$0</div></div>
+      <div class="stat-box"><div class="stat-lbl">Fav Game</div><div class="stat-val" id="st-fav">—</div></div>
+      <div class="stat-box"><div class="stat-lbl">Win Rate</div><div class="stat-val" id="st-wr">—</div></div>
+    </div>
+
+    <!-- Log a Session -->
+    <div style="font-size:15px;font-weight:700;color:var(--tp);margin-bottom:10px">Log a Session</div>
+    <div class="log-form" style="margin-bottom:20px">
+      <label>Game Played</label>
+      <select class="log-sel" id="st-game" style="background-image:url('data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%238A9AAD\' stroke-width=\'2\'><polyline points=\'6 9 12 15 18 9\'/></svg>');background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;"><option>🃏 Blackjack</option><option>♠️ Poker</option><option>🎡 Roulette</option><option>🎲 Craps</option><option>👑 Baccarat</option><option>🎰 Slots</option></select>
+      <div class="log-row">
+        <div style="flex:1"><label>Buy-in ($)</label><input class="log-inp" id="st-buyin" type="number" placeholder="200" value="200"></div>
+        <div style="flex:1"><label>Result ($)</label><input class="log-inp" id="st-result" type="number" placeholder="250" value="250"></div>
+      </div>
+      <label>Note (optional)</label>
+      <textarea class="note-inp" id="st-note" placeholder="What worked? What to remember next time?"></textarea>
+      <button class="btn-p" onclick="stLogSession()">Save Session</button>
+    </div>
+
+    <!-- Achievements -->
+    <div style="font-size:15px;font-weight:700;color:var(--tp);margin-bottom:10px">Achievements</div>
+    <div class="ach-grid" style="margin-bottom:20px" id="st-ach">
+      <div class="ach"><div class="ach-icon lk" id="ach-first">🎯</div><div class="ach-name">First Session</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-five">📚</div><div class="ach-name">5 Sessions</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-profit">💰</div><div class="ach-name">First Profit</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-streak">🔥</div><div class="ach-name">3 Win Streak</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-ten">🏆</div><div class="ach-name">10 Sessions</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-multi">🎲</div><div class="ach-name">All Games</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-highroll">👑</div><div class="ach-name">High Roller</div></div>
+      <div class="ach"><div class="ach-icon lk" id="ach-disc">🧠</div><div class="ach-name">Disciplined</div></div>
+    </div>
+
+    <!-- Session History -->
+    <div style="font-size:15px;font-weight:700;color:var(--tp);margin-bottom:10px">Session History</div>
+    <div id="st-list"><div style="font-size:13px;color:var(--tm);text-align:center;padding:24px">No sessions yet. Log your first one above!</div></div>
+  </div></div>
+  <div class="tb">
+    <div class="ti" onclick="tabSwitch('home',this)" data-tab="home"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><path d="M10.553 2.553a2 2 0 0 1 2.894 0l7.553 7.894A2 2 0 0 1 21 11.894V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.106a2 2 0 0 1 .553-1.347z"/></svg></div><div class="ti-label">Home</div></div>
+    <div class="ti" onclick="tabSwitch('games',this)" data-tab="games"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="2" y="8.5" width="20" height="1.5" fill="rgba(255,255,255,0.12)"/><circle cx="7" cy="13" r="1.5" fill="rgba(255,255,255,0.2)"/><path d="M11 13h4M13 11v4" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round"/><rect x="8" y="17" width="8" height="2" rx="1"/><rect x="11" y="19" width="2" height="3" rx="1"/></svg></div><div class="ti-label">Games</div></div>
+    <div class="ti" onclick="tabSwitch('bankroll',this)" data-tab="bankroll"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#4A5A6A" stroke="none"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="10" width="20" height="3.5" fill="rgba(255,255,255,0.12)"/><rect x="5" y="15" width="5" height="2" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="11" y="15" width="3" height="2" rx="1" fill="rgba(255,255,255,0.15)"/></svg></div><div class="ti-label">Bankroll</div></div>
+    <div class="ti active" onclick="tabSwitch('stats',this)" data-tab="stats"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="#D8B951" stroke="none"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div><div class="ti-label">Stats</div></div>
+  </div>
+</div>
+
+</div><!-- /device -->
+
+<script>
+// ═══════════════════ STATE ═══════════════════
+const state = {
+  name: 'Alex', level: 'casual', games: ['blackjack','poker'],
+  goal: 'trip', budget: 'mid',
+  sessions: [], bankSessions: [],
+  bkBalance: 500, bkBudget: 500
+};
+let screenStack = [];
+let quizAnswers = [];
+let currentQ = 0;
+let tipGameFilter = 'all', tipLvlFilter = 'all';
+let glCatFilter = 'all';
+
+// ═══════════════════ NAVIGATION ═══════════════════
+function goTo(id) {
+  const cur = document.querySelector('.screen.active');
+  if (cur) { screenStack.push(cur.id); cur.classList.remove('active'); }
+  const nxt = document.getElementById(id);
+  if (nxt) { nxt.classList.add('active'); const sa = nxt.querySelector('.sa'); if (sa) sa.scrollTop = 0; }
+}
+function goBack() {
+  if (!screenStack.length) return;
+  const cur = document.querySelector('.screen.active');
+  if (cur) cur.classList.remove('active');
+  document.getElementById(screenStack.pop()).classList.add('active');
+}
+function tabSwitch(tab, el) {
+  screenStack = [];
+  const map = {home:'s-home', games:'s-games', bankroll:'s-bankroll', stats:'s-stats'};
+  goTo(map[tab]);
+  // Update all tab bar items across all screens
+  document.querySelectorAll('.ti').forEach(ti => {
+    const isActive = ti.dataset.tab === tab;
+    ti.classList.toggle('active', isActive);
+    ti.querySelector('.ti-label').style.color = isActive ? 'var(--gold)' : 'var(--tm)';
+    // Recolor top-level SVG fill
+    const svg = ti.querySelector('svg');
+    if (svg) {
+      const color = isActive ? '#D8B951' : '#4A5A6A';
+      // Set fill on svg element itself
+      svg.setAttribute('fill', color);
+      // Also update any child elements that have explicit fill set to the old color
+      svg.querySelectorAll('[fill="#D8B951"],[fill="#4A5A6A"]').forEach(el => {
+        el.setAttribute('fill', color);
+      });
+      // For the games icon which has internal detail fills (rgba overlays) - skip those
+    }
+  });
+}
+
+// ═══════════════════ ONBOARDING ═══════════════════
+function obChoice(el, group, val) {
+  el.closest('.ob-choices').querySelectorAll('.ob-choice').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  state[group] = val;
+}
+function ob1Next() {
+  const n = document.getElementById('ob-name').value.trim() || 'Player';
+  state.name = n;
+  goTo('s-ob2');
+}
+function ob2Next() {
+  const sel = document.querySelector('#s-ob2 .ob-choice.sel');
+  if (sel) {
+    const fn = sel.getAttribute('onclick');
+    const m = fn.match(/'level','(\w+)'/);
+    if (m) state.level = m[1];
+  }
+  goTo('s-ob3');
+}
+function ob3Next() {
+  state.games = [...document.querySelectorAll('#s-ob3 .ob-game.sel')].map(g => g.dataset.game);
+  if (!state.games.length) state.games = ['blackjack'];
+  goTo('s-ob4');
+}
+function ob5Finish() {
+  updateHome();
+  goTo('s-home');
+}
+
+// ═══════════════════ HOME PERSONALIZATION ═══════════════════
+const LEVEL_MAP = {beginner:'🌱 Beginner', casual:'⭐ Casual Player', regular:'🎲 Regular', serious:'🏆 Enthusiast'};
+const REC_DATA = {
+  blackjack: {img:'🃏', tag:'Rules', title:'Blackjack Rules', screen:'s-rule-bj', bg:'rgba(27,116,7,0.2)'},
+  poker:     {img:'♠️', tag:'Rules', title:'Poker Rules', screen:'s-rule-poker', bg:'rgba(216,185,81,0.12)'},
+  roulette:  {img:'🎡', tag:'Rules', title:'Roulette Rules', screen:'s-rule-roulette', bg:'rgba(192,57,43,0.12)'},
+  craps:     {img:'🎲', tag:'Rules', title:'Craps Rules', screen:'s-rule-craps', bg:'rgba(26,107,90,0.15)'},
+  baccarat:  {img:'👑', tag:'Rules', title:'Baccarat Rules', screen:'s-rule-baccarat', bg:'rgba(87,141,65,0.12)'},
+  slots:     {img:'🎰', tag:'Rules', title:'Slots Guide', screen:'s-rule-slots', bg:'rgba(216,185,81,0.1)'},
+  bingo:     {img:'🔮', tag:'Tips', title:'Game Tips', screen:'s-tips', bg:'rgba(26,107,90,0.1)'}
+};
+const TIPS_REC = {
+  trip:     {img:'📋', tag:'Strategy', title:'Casino Etiquette', screen:'s-etiquette', bg:'rgba(216,185,81,0.1)'},
+  fun:      {img:'🎯', tag:'Quiz', title:'Find My Game', screen:'s-quiz', bg:'rgba(87,141,65,0.1)'},
+  strategy: {img:'💡', tag:'Tips', title:'Strategy Tips', screen:'s-tips', bg:'rgba(27,116,7,0.12)'},
+  math:     {img:'📊', tag:'Odds', title:'Odds Calculator', screen:'s-odds', bg:'rgba(26,107,90,0.1)'}
+};
+function updateHome() {
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning,' : hr < 18 ? 'Good afternoon,' : 'Good evening,';
+  document.getElementById('h-greeting').textContent = greet;
+  document.getElementById('h-name').textContent = state.name + ' 👋';
+  document.getElementById('h-level').textContent = LEVEL_MAP[state.level] || '⭐ Casual Player';
+  document.getElementById('st-sub').textContent = state.name + ' · ' + (LEVEL_MAP[state.level] || 'Casual Player');
+  // XP based on sessions logged
+  const xpVal = state.sessions.length * 50;
+  if(document.getElementById('h-xp-txt')) document.getElementById('h-xp-txt').textContent = xpVal + ' XP';
+  const xpPct = Math.min(100, (xpVal % 1000) / 10);
+  if(document.getElementById('h-xp')) document.getElementById('h-xp').style.width = xpPct + '%';
+  // Recommended cards
+  const rec = document.getElementById('h-rec');
+  const cards = [];
+  // First: selected games (max 2)
+  state.games.slice(0,2).forEach(g => { if (REC_DATA[g]) cards.push(REC_DATA[g]); });
+  // Add goal-based card
+  if (TIPS_REC[state.goal]) cards.push(TIPS_REC[state.goal]);
+  rec.innerHTML = cards.map(c => `
+    <div class="rec-card" onclick="goTo('${c.screen}')">
+      <div class="rec-img" style="background:linear-gradient(135deg,${c.bg},rgba(10,15,20,1))">${c.img}</div>
+      <div class="rec-body"><div class="rec-tag">${c.tag}</div><div class="rec-title">${c.title}</div></div>
+    </div>`).join('');
+}
+
+// ═══════════════════ GAMES FILTER ═══════════════════
+function filterGames(chip, cat) {
+  document.querySelectorAll('#s-games .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelectorAll('.g-item').forEach(item => {
+    item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'flex' : 'none';
+  });
+}
+
+// ═══════════════════ TIPS FILTER ═══════════════════
+function filterTips(chip, game) {
+  document.querySelectorAll('#tip-game-filter .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  tipGameFilter = game;
+  applyTipFilter();
+}
+function filterTipsLvl(chip, lvl) {
+  document.querySelectorAll('.lvl-btn').forEach(c => { c.style.background='transparent'; c.style.color='var(--ts)'; c.style.borderColor='var(--border)'; });
+  chip.style.background='rgba(216,185,81,0.15)'; chip.style.color='var(--gold)'; chip.style.borderColor='rgba(216,185,81,0.25)';
+  tipLvlFilter = lvl;
+  applyTipFilter();
+}
+
+function applyTipFilter() {
+  document.querySelectorAll('.tp-card').forEach(c => {
+    const gOk = tipGameFilter === 'all' || c.dataset.game === tipGameFilter;
+    const lOk = tipLvlFilter === 'all' || c.dataset.lvl === tipLvlFilter;
+    c.style.display = (gOk && lOk) ? 'block' : 'none';
+  });
+}
+function toggleSave(btn) {
+  btn.classList.toggle('saved');
+  const isSaved = btn.classList.contains('saved');
+  btn.innerHTML = isSaved
+    ? '<svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Saved ✓'
+    : '<svg viewBox="0 0 24 24" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save Tip';
+  updateSavedList();
+}
+function updateSavedList() {
+  const saved = [...document.querySelectorAll('.save-btn.saved')];
+  const count = document.getElementById('saved-count');
+  if(count) count.textContent = saved.length;
+  const list = document.getElementById('saved-list');
+  if(!list) return;
+  if(!saved.length) {
+    list.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--tm);font-size:14px">No saved tips yet.<br><span style="font-size:12px">Tap "Save Tip" on any card to bookmark it here.</span></div>';
+    return;
+  }
+  list.innerHTML = saved.map(btn => {
+    const card = btn.closest('.tp-card');
+    const title = card.querySelector('.tp-title').textContent;
+    const body = card.querySelector('.tp-body').textContent;
+    const game = card.querySelector('.tp-game span:last-child').textContent;
+    const icon = card.querySelector('.tp-game span:first-child').textContent;
+    return `<div class="tp-card" style="margin-bottom:12px">
+      <div class="tp-hdr"><div class="tp-game"><span>${icon}</span><span>${game}</span></div></div>
+      <div class="tp-title">${title}</div>
+      <div class="tp-body">${body}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════ GLOSSARY ═══════════════════
+function alphaJump(btn, letter) {
+  document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const group = document.querySelector('.gl-group[data-letter="'+letter+'"]');
+  if (group) {
+    const sa = document.getElementById('gl-sa');
+    const listTop = document.getElementById('gl-list').offsetTop;
+    sa.scrollTop = group.offsetTop - listTop - 8;
+  }
+}
+
+function glossarySearch(v) {
+  const q = v.toLowerCase();
+  document.querySelectorAll('.gl-group').forEach(grp => {
+    let any = false;
+    grp.querySelectorAll('.gl-term').forEach(t => {
+      const ok = !q || t.textContent.toLowerCase().includes(q);
+      t.style.display = ok ? 'block' : 'none';
+      if(ok) any = true;
+    });
+    grp.style.display = any ? 'block' : 'none';
+  });
+}
+
+// ═══════════════════ ODDS CALC ═══════════════════
+function switchOdds(chip, game) {
+  document.querySelectorAll('#s-odds .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  ['bj','roulette','craps','baccarat'].forEach(g => {
+    const el = document.getElementById('oc-'+g);
+    if (el) el.style.display = g === game ? 'block' : 'none';
+  });
+}
+let bjState = {decks:1, s17:true, surr:true};
+function calcBJ() {
+  const bet = parseFloat(document.getElementById('bj-bet').value) || 0;
+  document.getElementById('bj-r1').textContent = '$' + bet.toFixed(0);
+  document.getElementById('bj-r2').textContent = '$' + (bet * 1.5).toFixed(0);
+  document.getElementById('bj-r3').textContent = '$' + (bet * 0.5).toFixed(0);
+  updateBJEdge();
+}
+function bjToggleDecks(btn) {
+  document.querySelectorAll('.deck-btn').forEach(b => { b.style.background='var(--bg4)'; b.style.color='var(--ts)'; b.style.border='1px solid var(--border)'; });
+  btn.style.background='linear-gradient(135deg,#D8B951,#AF9E67)'; btn.style.color='#000'; btn.style.border='none';
+  bjState.decks = parseInt(btn.dataset.decks);
+  updateBJEdge();
+}
+function bjToggle(key) {
+  bjState[key] = !bjState[key];
+  const el = document.getElementById('bj-'+key);
+  const knob = document.getElementById('bj-'+key+'-knob');
+  if(bjState[key]) { el.style.background='var(--gp)'; knob.style.right='2px'; knob.style.left=''; } 
+  else { el.style.background='var(--bg4)'; knob.style.left='2px'; knob.style.right=''; knob.style.background='var(--ts)'; }
+  updateBJEdge();
+}
+function updateBJEdge() {
+  // Base house edge by decks
+  const deckEdge = {1:0.17, 2:0.46, 4:0.60, 6:0.64, 8:0.66};
+  let edge = deckEdge[bjState.decks] || 0.64;
+  if(bjState.s17) edge += 0.22; // dealer hits soft 17 hurts player
+  if(bjState.surr) edge -= 0.07; // surrender helps player
+  const el = document.getElementById('bj-edge-val');
+  const note = document.getElementById('bj-edge-note');
+  if(el) {
+    el.textContent = edge.toFixed(2) + '%';
+    el.style.color = edge < 0.5 ? '#7DC85A' : edge < 1.5 ? 'var(--gold)' : '#E05845';
+  }
+  if(note) note.textContent = bjState.decks + ' deck' + (bjState.decks>1?'s':'') + ' · Dealer ' + (bjState.s17?'hits':'stands') + ' soft 17 · Surrender ' + (bjState.surr?'allowed':'not allowed');
+}
+
+// Roulette calc data
+const RL_BETS = {
+  straight:{pays:35, eu:36/37, us:36/38, label:'Straight Up'},
+  split:{pays:17, eu:35/37, us:35/38, label:'Split'},
+  street:{pays:11, eu:34/37, us:34/38, label:'Street'},
+  corner:{pays:8, eu:33/37, us:33/38, label:'Corner'},
+  line:{pays:5, eu:31/37, us:31/38, label:'Six Line'},
+  dozen:{pays:2, eu:25/37, us:25/38, label:'Dozen/Column'},
+  even:{pays:1, eu:18/37, us:18/38, label:'Red/Black'}
+};
+function calcRoulette() {
+  const type = document.getElementById('rl-type').value;
+  const bet = parseFloat(document.getElementById('rl-bet').value) || 0;
+  const d = RL_BETS[type];
+  if(!d) return;
+  document.getElementById('rl-pay').textContent = '$' + (bet * d.pays).toFixed(0);
+  document.getElementById('rl-prob').textContent = (d.eu * 100).toFixed(1) + '%';
+  document.getElementById('rl-eu').textContent = '2.70%';
+  document.getElementById('rl-us').textContent = '5.26%';
+}
+
+// Craps calc data
+const CR_BETS = {
+  pass:{true_odds:'251:244', casino:'1:1', edge:'1.41%', cls:'best'},
+  dontpass:{true_odds:'976:949', casino:'1:1', edge:'1.36%', cls:'best'},
+  passodds:{true_odds:'varies', casino:'True odds', edge:'~0.00%', cls:'best'},
+  come:{true_odds:'251:244', casino:'1:1', edge:'1.41%', cls:'best'},
+  place6:{true_odds:'6:5', casino:'7:6', edge:'1.52%', cls:'mid'},
+  place5:{true_odds:'3:2', casino:'7:5', edge:'4.00%', cls:'mid'},
+  hard6:{true_odds:'10:1', casino:'9:1', edge:'9.09%', cls:'worst'},
+  hard4:{true_odds:'8:1', casino:'7:1', edge:'11.1%', cls:'worst'},
+  any7:{true_odds:'5:1', casino:'4:1', edge:'16.67%', cls:'worst'},
+  anycraps:{true_odds:'8:1', casino:'7:1', edge:'11.1%', cls:'worst'},
+  yo:{true_odds:'17:1', casino:'15:1', edge:'11.1%', cls:'worst'}
+};
+function calcCraps() {
+  const type = document.getElementById('cr-type').value;
+  const d = CR_BETS[type];
+  if(!d) return;
+  document.getElementById('cr-true').textContent = d.true_odds;
+  document.getElementById('cr-pays').textContent = d.casino;
+  const edgeEl = document.getElementById('cr-edge');
+  edgeEl.textContent = d.edge;
+  edgeEl.className = 'oc-val ' + d.cls;
+}
+
+// ═══════════════════ QUIZ ═══════════════════
+const QUESTIONS = [
+  { q: "How important is it that your success depends on skill?",
+    choices: ["Mostly luck — just enjoy the ride","A mix of skill and luck","Mostly skill — my decisions must matter"],
+    key: "skill", vals: [0,1,2] },
+  { q: "What game pace do you prefer?",
+    choices: ["Slow and relaxed — I like to think","Moderate — steady action","Fast and intense — constant action"],
+    key: "pace", vals: [0,1,2] },
+  { q: "How social do you want the experience?",
+    choices: ["Just me vs the casino","Some interaction is nice","Full energy at the table"],
+    key: "social", vals: [0,1,2] },
+  { q: "What matters more?",
+    choices: ["Long session on a small budget","Big swings and excitement","Learning something deep and strategic"],
+    key: "goal", vals: [0,1,2] }
+];
+const GAME_RECS = {
+  blackjack: {icon:'🃏', name:'Blackjack', screen:'s-rule-bj', tscreen:'s-tips'},
+  poker:     {icon:'♠️', name:'Poker', screen:'s-rule-poker', tscreen:'s-tips'},
+  roulette:  {icon:'🎡', name:'Roulette', screen:'s-rule-roulette', tscreen:'s-tips'},
+  baccarat:  {icon:'👑', name:'Baccarat', screen:'s-rule-baccarat', tscreen:'s-tips'},
+  craps:     {icon:'🎲', name:'Craps', screen:'s-rule-craps', tscreen:'s-tips'},
+  slots:     {icon:'🎰', name:'Slots', screen:'s-rule-slots', tscreen:'s-tips'}
+};
+function calcQuizResult(ans) {
+  // skill[0-2], pace[0-2], social[0-2], goal[0-2]
+  const [skill, pace, social, goalV] = ans;
+  const scores = {blackjack:0, poker:0, roulette:0, baccarat:0, craps:0, slots:0};
+  // Skill
+  if (skill===2) { scores.poker+=3; scores.blackjack+=2; }
+  if (skill===1) { scores.blackjack+=2; scores.craps+=1; scores.roulette+=1; }
+  if (skill===0) { scores.slots+=3; scores.baccarat+=2; scores.roulette+=2; }
+  // Pace
+  if (pace===2) { scores.craps+=2; scores.roulette+=2; scores.slots+=1; }
+  if (pace===0) { scores.blackjack+=1; scores.baccarat+=2; scores.poker+=1; }
+  if (pace===1) { scores.blackjack+=1; scores.roulette+=1; }
+  // Social
+  if (social===2) { scores.craps+=3; scores.poker+=2; }
+  if (social===0) { scores.slots+=2; scores.baccarat+=2; }
+  if (social===1) { scores.blackjack+=2; scores.roulette+=1; }
+  // Goal
+  if (goalV===0) { scores.slots+=2; scores.roulette+=2; scores.baccarat+=1; }
+  if (goalV===1) { scores.craps+=2; scores.roulette+=1; }
+  if (goalV===2) { scores.poker+=3; scores.blackjack+=2; }
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  return sorted.slice(0,2).map(([g])=>g);
+}
+const WHY = {
+  blackjack: "A perfect blend of skill and chance. Basic strategy reduces the house edge to just 0.5% — your decisions genuinely matter here.",
+  poker:     "The most skill-intensive game in the casino. If strategy, psychology, and long-term thinking excite you, poker is your game.",
+  roulette:  "Fast, social, and easy to learn. Great for players who want excitement without complex strategy.",
+  baccarat:  "The simplest table game in the casino — just bet Banker every time. Low house edge, no decisions needed.",
+  craps:     "High energy, social, and surprisingly good odds if you stick to Pass Line + Odds. Loudest table in the casino.",
+  slots:     "Pure fun with minimal decision-making. Great for players who want to enjoy the experience without studying strategy."
+};
+const RANKS = ['🥇 Best Match','🥈 Great Option'];
+function showQuizResult() {
+  const tops = calcQuizResult(quizAnswers);
+  document.getElementById('quiz-questions-wrap').style.display = 'none';
+  document.getElementById('quiz-results-wrap').style.display = 'flex';
+  document.getElementById('quiz-results-wrap').style.flexDirection = 'column';
+  const cont = document.getElementById('quiz-res-cards');
+  cont.innerHTML = tops.map((g,i) => {
+    const d = GAME_RECS[g];
+    return `<div class="res-card">
+      <div class="res-rank">${RANKS[i]}</div>
+      <div class="res-game"><div class="res-icon">${d.icon}</div><div class="res-name">${d.name}</div></div>
+      <div class="res-why">${WHY[g]}</div>
+      <div class="res-btns">
+        <button class="btn-sm btn-sm-p" onclick="goTo('${d.screen}')">Learn Rules</button>
+        <button class="btn-sm btn-sm-s" onclick="goTo('${d.tscreen}')">View Tips</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function resetQuiz() {
+  quizAnswers = []; currentQ = 0;
+  document.getElementById('quiz-results-wrap').style.display = 'none';
+  document.getElementById('quiz-questions-wrap').style.display = 'block';
+  loadQuestion(0);
+}
+function loadQuestion(i) {
+  const q = QUESTIONS[i];
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-prog').style.width = ((i+1)/4*100)+'%';
+  document.getElementById('q-prog-txt').textContent = 'Question '+(i+1)+' of 4';
+  document.getElementById('q-next-btn').textContent = i === 3 ? 'See My Results →' : 'Next Question →';
+  const ch = document.getElementById('q-choices');
+  ch.innerHTML = q.choices.map((c,ci) => `
+    <div class="q-choice${ci===1?' sel':''}" onclick="qSel(this)">
+      <div class="q-radio"><div class="q-radio-dot"></div></div>
+      <div class="q-txt">${c}</div>
+    </div>`).join('');
+}
+function qSel(el) {
+  el.closest('#q-choices').querySelectorAll('.q-choice').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function quizNext() {
+  const sel = document.querySelector('#q-choices .q-choice.sel');
+  const idx = [...document.querySelectorAll('#q-choices .q-choice')].indexOf(sel);
+  quizAnswers[currentQ] = QUESTIONS[currentQ].vals[idx] ?? 1;
+  currentQ++;
+  if (currentQ >= 4) { showQuizResult(); return; }
+  loadQuestion(currentQ);
+}
+
+// ═══════════════════ BANKROLL ═══════════════════
+function bkTab(tab, name) {
+  document.querySelectorAll('#s-bankroll .bk-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('bk-session').style.display = name==='session'?'block':'none';
+  document.getElementById('bk-history').style.display = name==='history'?'block':'none';
+}
+function bkAdjust(sign) {
+  const amt = parseFloat(document.getElementById('bk-adj').value) || 0;
+  state.bkBalance += sign * amt;
+  state.bkBalance = Math.max(0, state.bkBalance);
+  updateBKDisplay();
+}
+function updateBKDisplay() {
+  const diff = state.bkBalance - state.bkBudget;
+  const pct = state.bkBudget ? (diff/state.bkBudget*100).toFixed(1) : 0;
+  document.getElementById('bk-bal').textContent = '$'+state.bkBalance;
+  const chEl = document.getElementById('bk-change');
+  chEl.textContent = (diff>=0?'+':'')+diff.toFixed(0)+' ('+(diff>=0?'+':'')+pct+'%)';
+  chEl.className = 'bk-change '+(diff>=0?'pos':'neg');
+  const barPct = Math.min(100, state.bkBalance/state.bkBudget*100);
+  const bar = document.getElementById('bk-bar');
+  bar.style.width = barPct+'%';
+  bar.className = 'bk-bar-fill'+(barPct<30?' warn':'');
+}
+function bkEndSession() {
+  const game = document.getElementById('bk-game').value;
+  const result = state.bkBalance - state.bkBudget;
+  const now = new Date();
+  state.bankSessions.unshift({game, budget: state.bkBudget, balance: state.bkBalance, result, date: now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+  state.bkBalance = state.bkBudget;
+  updateBKDisplay();
+  renderBKHistory();
+  // also sync to stats
+  syncStatsFromBankroll();
+}
+function renderBKHistory() {
+  const wins = state.bankSessions.filter(s=>s.result>0).length;
+  const total = state.bankSessions.length;
+  const net = state.bankSessions.reduce((s,x)=>s+x.result,0);
+  const best = total ? Math.max(...state.bankSessions.map(s=>s.result)) : null;
+  document.getElementById('bk-h-sess').textContent = total;
+  document.getElementById('bk-h-net').textContent = (net>=0?'+':'')+net.toFixed(0);
+  document.getElementById('bk-h-net').style.color = net>=0?'#7DC85A':'#E05845';
+  document.getElementById('bk-h-best').textContent = best !== null ? (best>=0?'+':'')+best : '—';
+  document.getElementById('bk-h-wr').textContent = total ? Math.round(wins/total*100)+'%' : '—';
+  const ICONS = {Blackjack:'🃏',Poker:'♠️',Roulette:'🎡',Craps:'🎲',Baccarat:'👑',Slots:'🎰'};
+  const list = document.getElementById('bk-h-list');
+  list.innerHTML = total ? state.bankSessions.map(s=>`
+    <div class="hist-item">
+      <span class="hist-icon">${ICONS[s.game]||'🎲'}</span>
+      <div class="hist-info"><div class="hist-game">${s.game}</div><div class="hist-date">${s.date}</div></div>
+      <span class="hist-res ${s.result>=0?'win':'loss'}">${s.result>=0?'+':''}$${Math.abs(s.result)}</span>
+    </div>`).join('')
+    : '<div style="font-size:13px;color:var(--tm);text-align:center;padding:24px">No sessions yet.</div>';
+}
+
+// ═══════════════════ STATS ═══════════════════
+function syncStatsFromBankroll() {
+  const all = [...state.sessions, ...state.bankSessions.map(s=>({game:s.game.split(' ').pop(), buyin:s.budget, result:s.result, note:''}))];
+  updateStatsUI(all);
+}
+function stLogSession() {
+  const gameRaw = document.getElementById('st-game').value;
+  const game = gameRaw.replace(/[^\w\s]/g,'').trim();
+  const buyin = parseFloat(document.getElementById('st-buyin').value)||0;
+  const resultRaw = parseFloat(document.getElementById('st-result').value)||0;
+  const result = resultRaw - buyin;
+  const note = document.getElementById('st-note').value.trim();
+  const now = new Date();
+  const sess = {game, buyin, resultRaw, result, note, date: now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+  state.sessions.unshift(sess);
+  document.getElementById('st-note').value = '';
+  updateStatsUI(state.sessions);
+}
+function updateStatsUI(all) {
+  const total = all.length;
+  const net = all.reduce((s,x)=>s+x.result,0);
+  const wins = all.filter(s=>s.result>0).length;
+  // fav game
+  const gameCounts = {};
+  all.forEach(s=>{ gameCounts[s.game]=(gameCounts[s.game]||0)+1; });
+  const fav = Object.entries(gameCounts).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('st-sess').textContent = total;
+  document.getElementById('st-net').textContent = (net>=0?'+':'')+'$'+Math.abs(net).toFixed(0);
+  document.getElementById('st-net').style.color = net>=0?'#7DC85A':'#E05845';
+  document.getElementById('st-fav').textContent = fav ? fav[0].slice(0,3) : '—';
+  document.getElementById('st-wr').textContent = total ? Math.round(wins/total*100)+'%' : '—';
+  // Achievements
+  const gamesPlayed = new Set(all.map(s=>s.game));
+  const updateAch = (id, cond) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (cond) { el.classList.remove('lk'); el.classList.add('un'); }
+  };
+  updateAch('ach-first', total>=1);
+  updateAch('ach-five', total>=5);
+  updateAch('ach-ten', total>=10);
+  updateAch('ach-profit', net>0);
+  updateAch('ach-multi', gamesPlayed.size>=4);
+  updateAch('ach-highroll', all.some(s=>s.buyin>=2000));
+  // win streak
+  let streak=0, maxStreak=0, cur=0;
+  [...all].reverse().forEach(s=>{ if(s.result>0){cur++;maxStreak=Math.max(maxStreak,cur);}else{cur=0;} });
+  updateAch('ach-streak', maxStreak>=3);
+  // disciplined: 10+ sessions
+  updateAch('ach-disc', total>=10);
+  // Session list
+  const ICONS = {Blackjack:'🃏',Poker:'♠️',Roulette:'🎡',Craps:'🎲',Baccarat:'👑',Slots:'🎰'};
+  const list = document.getElementById('st-list');
+  list.innerHTML = all.length ? all.map(s=>`
+    <div class="hist-item" style="flex-direction:column;align-items:flex-start;gap:4px">
+      <div style="display:flex;width:100%;align-items:center">
+        <span class="hist-icon">${ICONS[s.game]||'🎲'}</span>
+        <div class="hist-info"><div class="hist-game">${s.game}</div><div class="hist-date">${s.date}</div></div>
+        <span class="hist-res ${s.result>=0?'win':'loss'}">${s.result>=0?'+':''}$${Math.abs(s.result)}</span>
+      </div>
+      ${s.note?`<div style="font-size:12px;color:var(--ts);padding-left:34px;line-height:1.4">${s.note}</div>`:''}
+    </div>`).join('')
+    : '<div style="font-size:13px;color:var(--tm);text-align:center;padding:24px">No sessions yet. Log your first one above!</div>';
+}
+
+// ═══════════════════ INIT ═══════════════════
+updateHome();
+calcBJ();
+document.querySelectorAll('.alpha-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
